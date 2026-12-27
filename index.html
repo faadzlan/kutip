@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kutip — Penjejak Kutipan Guru Kelas</title>
+<style>
+/* Token reka bentuk & tema terang/gelap automatik */
+:root{
+  --bg:#f2f5f4;--card:#ffffff;--ink:#12211f;--muted:#526663;--line:#d8e2e0;
+  --pri:#0f766e;--pri-d:#0b5d56;--pri-s:#e0f2ef;
+  --ok-bg:#d1fae5;--ok-tx:#065f46;
+  --warn-bg:#fef3c7;--warn-tx:#92400e;
+  --bad-bg:#ffe4e6;--bad-tx:#9f1239;
+  --neu-bg:#edf2f1;--neu-tx:#415350;
+  --shadow:0 1px 3px rgba(15,35,32,.08),0 1px 2px rgba(15,35,32,.05);
+  --r:12px;--nav-h:62px;--hdr-h:56px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0e1615;--card:#162220;--ink:#e7f0ee;--muted:#93aba7;--line:#263835;
+    --pri:#2dd4bf;--pri-d:#14b8a6;--pri-s:#143330;
+    --ok-bg:#103a2d;--ok-tx:#6ee7b7;
+    --warn-bg:#3b2d10;--warn-tx:#fcd34d;
+    --bad-bg:#421821;--bad-tx:#fda4af;
+    --neu-bg:#22312f;--neu-tx:#c2d4d1;
+    --shadow:0 1px 4px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.4;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;padding:0}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-s)}
+textarea{resize:vertical;min-height:110px}
+/* Susun atur mudah alih dahulu (360px+) */
+.app{max-width:600px;margin:0 auto;min-height:100vh;padding-bottom:calc(var(--nav-h) + 20px)}
+.banner{background:var(--warn-bg);color:var(--warn-tx);padding:10px 14px;font-size:13px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:flex-start}
+.hdr{position:sticky;top:0;z-index:20;height:var(--hdr-h);background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex-shrink:0}
+@media(prefers-color-scheme:dark){.logo{color:#082623}}
+.brand-txt{min-width:0}
+.brand-t{font-weight:800;font-size:17px;line-height:1.1;letter-spacing:-.02em}
+.brand-s{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{padding:12px;display:flex;flex-direction:column;gap:12px}
+/* Komponen kad & butang */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:8px;min-width:0}
+.row-sb{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.wrap{flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:8px}
+.grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 13px;border-radius:10px;font-weight:600;font-size:14px;background:var(--neu-bg);color:var(--ink);border:1px solid transparent;transition:transform .08s,opacity .15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-pri{background:var(--pri);color:#fff}
+@media(prefers-color-scheme:dark){.btn-pri{color:#06211e}}
+.btn-pri:hover{background:var(--pri-d)}
+.btn-bad{background:var(--bad-bg);color:var(--bad-tx)}
+.btn-ok{background:var(--ok-bg);color:var(--ok-tx)}
+.btn-out{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn-sm{min-height:36px;padding:5px 10px;font-size:12.5px;border-radius:8px}
+.btn-ic{width:38px;min-width:38px;min-height:38px;padding:0;border-radius:9px}
+.btn-full{width:100%}
+/* Lencana & bar kemajuan */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--neu-bg);color:var(--neu-tx);white-space:nowrap}
+.b-ok{background:var(--ok-bg);color:var(--ok-tx)}
+.b-warn{background:var(--warn-bg);color:var(--warn-tx)}
+.b-bad{background:var(--bad-bg);color:var(--bad-tx)}
+.b-pri{background:var(--pri-s);color:var(--pri)}
+.prog{height:8px;background:var(--neu-bg);border-radius:999px;overflow:hidden}
+.prog>i{display:block;height:100%;background:var(--pri);border-radius:999px;transition:width .25s}
+.prog.warn>i{background:#d97706}
+.prog.bad>i{background:#e11d48}
+/* Grid KPI */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;box-shadow:var(--shadow)}
+.kpi-wide{grid-column:1 / -1}
+.kpi-l{font-size:12px;color:var(--muted);font-weight:600}
+.kpi-v{font-size:22px;font-weight:800;margin-top:2px;line-height:1.15;letter-spacing:-.02em}
+.kpi-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.kpi.danger{border-color:#fda4af}
+.kpi.danger .kpi-v{color:var(--bad-tx)}
+/* Penapis & tab pil */
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{min-height:36px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+@media(prefers-color-scheme:dark){.chip.on{color:#06211e}}
+/* Baris murid */
+.s-item{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 11px;display:flex;flex-direction:column;gap:7px}
+.s-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
+.s-num{font-size:12px;color:var(--muted);font-weight:700;min-width:22px;padding-top:2px}
+.s-name{font-weight:700;font-size:14.5px;word-break:break-word;line-height:1.25}
+.s-meta{font-size:12px;color:var(--muted);margin-top:2px;word-break:break-word}
+.s-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.st-btn{min-height:40px;padding:6px 11px;border-radius:9px;font-size:13px;font-weight:700;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:1;min-width:108px}
+.st-btn:active{transform:scale(.97)}
+.st-compact{flex:none;min-width:88px}
+.st-belum{background:var(--neu-bg);color:var(--neu-tx);border-color:var(--line)}
+.st-ok{background:var(--ok-bg);color:var(--ok-tx)}
+.st-warn{background:var(--warn-bg);color:var(--warn-tx)}
+.st-bad{background:var(--bad-bg);color:var(--bad-tx)}
+/* Grid tindakan 4 butang dalam perincian kutipan */
+.act-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.act-btn{min-height:44px;border-radius:10px;background:var(--neu-bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:700;padding:5px 2px}
+.act-btn:active{transform:scale(.96)}
+/* Navigasi bawah */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:600px;height:var(--nav-h);background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:25;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--muted);min-height:var(--nav-h)}
+.nav button.on{color:var(--pri)}
+/* Teks & utiliti */
+h2{font-size:16px;margin:0;font-weight:800;letter-spacing:-.01em}
+h3{font-size:14.5px;margin:0;font-weight:700}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:12px}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{text-align:center;padding:24px 16px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:10px}
+.lbl{display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;color:var(--muted)}
+.fg{display:flex;flex-direction:column}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hr{height:1px;background:var(--line);margin:4px 0}
+.preset-row{display:flex;flex-wrap:wrap;gap:6px}
+.hide{display:none!important}
+.sr-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+/* Modal & notifikasi toast */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media(min-width:520px){.modal-bg{align-items:center;padding:16px}}
+.modal{background:var(--card);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -4px 24px rgba(0,0,0,.2)}
+@media(min-width:520px){.modal{border-radius:16px}}
+.toast{position:fixed;bottom:calc(var(--nav-h) + 14px);left:50%;transform:translateX(-50%);background:#12211f;color:#fff;padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:600;z-index:70;box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+@media(prefers-color-scheme:dark){.toast{background:#e7f0ee;color:#0e1615}}
+/* Paparan laporan skrin penuh & cetak */
+#print-area{display:none}
+#print-area.show{display:block;position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;padding:0 12px 24px}
+.rpt-bar{position:sticky;top:0;z-index:2;max-width:740px;margin:0 auto 10px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.rpt-paper{max-width:740px;margin:0 auto;background:#fff;color:#111;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+.rpt-sch{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#333;margin-bottom:2px}
+.rpt-paper h1{font-size:17px;margin:0 0 4px;line-height:1.25}
+.rpt-meta{font-size:12px;color:#333;line-height:1.45}
+.tbl-wrap{overflow-x:auto;margin-top:10px}
+.rpt-paper table{width:100%;border-collapse:collapse;font-size:11.5px}
+.rpt-paper th,.rpt-paper td{border:1px solid #444;padding:5px 7px;text-align:left;vertical-align:top}
+.rpt-paper th{background:#edf2f1;font-weight:700}
+.rpt-paper tfoot td{background:#f7f9f8;font-weight:700}
+.p-sum{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;font-size:12px;border:1px solid #444;padding:8px;background:#fafbfb}
+.p-sig{margin-top:28px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px;font-size:12px}
+.p-sig-box{min-width:190px}
+.p-line{border-bottom:1px solid #222;height:36px;margin-bottom:4px}
+body.rpt-open{overflow:hidden}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff!important;color:#000!important;font-size:12px;overflow:visible!important}
+  .app,.modal-bg,.toast,.rpt-bar{display:none!important}
+  #print-area{display:block!important;position:static!important;inset:auto!important;background:#fff!important;padding:0!important;overflow:visible!important}
+  .rpt-paper{border:none!important;border-radius:0!important;box-shadow:none!important;padding:0!important;max-width:none!important}
+  .tbl-wrap{overflow:visible!important}
+  .rpt-paper table{font-size:11px}
+  .rpt-paper th{background:#eee!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Amaran jika localStorage disekat atau penuh -->
+  <div id="store-warn" class="banner hide" role="alert">
+    <span>&#9888;&#65039;</span>
+    <span id="store-warn-txt"></span>
+  </div>
+  <!-- Pengepala aplikasi -->
+  <header class="hdr">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">K</div>
+      <div class="brand-txt">
+        <div class="brand-t">Kutip</div>
+        <div class="brand-s" id="hdr-sub">Penjejak Kutipan Guru Kelas</div>
+      </div>
+    </div>
+    <button class="btn btn-pri btn-sm" id="hdr-add" data-act="quick-new">+ Kutipan</button>
+  </header>
+  <!-- Kandungan utama -->
+  <main class="main" id="view" aria-live="polite"></main>
+</div>
+
+<!-- Bar navigasi bawah -->
+<nav class="nav" aria-label="Navigasi utama">
+  <button data-nav="home" id="n-home"></button>
+  <button data-nav="cols" id="n-cols"></button>
+  <button data-nav="classes" id="n-classes"></button>
+  <button data-nav="settings" id="n-settings"></button>
+</nav>
+
+<!-- Bekas modal, toast & laporan cetak -->
+<div id="modal-root" class="hide"></div>
+<div id="toast" class="toast hide" role="status"></div>
+<section id="print-area"></section>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ===== PEMALAR & IKON SVG RINGKAS (TIADA PAUTAN LUAR) ===== */
+  const STORE_KEY = 'kutip_app_v1';
+  const TYPES = {
+    slip: { l: 'Slip', full: 'Slip Balasan' },
+    wang: { l: 'Wang', full: 'Bayaran Wang' },
+    slip_wang: { l: 'Slip+Wang', full: 'Slip + Wang' },
+    barang: { l: 'Barang', full: 'Kutipan Barang' }
+  };
+  const IC = {
+    home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+    cols: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+    classes: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 7a3 3 0 1 1 0 6M17.5 14a5.5 5.5 0 0 1 4 6"/></svg>',
+    settings: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>',
+    wa: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.5-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>',
+    print: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg>',
+    csv: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+    edit: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    del: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-14"/></svg>'
+  };
+
+  /* ===== KEADAAN APLIKASI & UI ===== */
+  const emptyState = () => ({ meta: { teacher: '', school: '', lastBackup: '' }, classes: [], collections: [] });
+  let state = emptyState();
+  let ui = { tab: 'home', homeCls: 'all', colCls: 'all', activeCol: null, activeCls: null, search: '', filter: 'all', greet: 'salam', toastTimer: null };
+  let storageOk = true;
+
+  /* ===== UTILITI SELAMAT (ESCAPE, TARIKH, WANG, NAMA, CSV) ===== */
+  const $ = (s, p = document) => p.querySelector(s);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const todayStr = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const addDays = n => {
+    const d = new Date(); d.setDate(d.getDate() + n);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const MONTHS = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+  function fmtDate(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return 'Tiada tarikh akhir';
+    const [y, m, d] = iso.split('-').map(Number);
+    return `${d} ${MONTHS[m - 1] || m} ${y}`;
+  }
+  function fmtIsoDate(ts) {
+    const d = new Date(ts);
+    if (Number.isNaN(d.getTime())) return '-';
+    return fmtDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+  }
+  function daysDiff(iso) {
+    if (!iso) return null;
+    const t = new Date(todayStr() + 'T00:00:00').getTime();
+    const d = new Date(iso + 'T00:00:00').getTime();
+    return Math.round((d - t) / 86400000);
+  }
+  const parseMoney = v => {
+    const n = parseFloat(String(v ?? '').replace(/[^\d.]/g, ''));
+    return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : 0;
+  };
+  const rm = n => 'RM' + (Number(n) || 0).toFixed(2);
+  const hasMoney = t => t === 'wang' || t === 'slip_wang';
+  const hasSlip = t => t === 'slip' || t === 'slip_wang';
+
+  // Buang nombor giliran apabila guru menampal senarai nama
+  function cleanName(raw) {
+    let s = String(raw ?? '').replace(/\r/g, '').trim();
+    s = s.replace(/^(?:(?:bil|no)\.?\s*)?\(?\d{1,3}\)?(?:\s*[\.\)\-:\t]\s*|\s+)/i, '');
+    s = s.replace(/^[\-\•\*]+\s*/, '');
+    return s.replace(/\t+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  }
+
+  // Lindungi CSV daripada suntikan formula Excel (=, +, -, @, tab, CR) + petikan RFC4180
+  function csvCell(val) {
+    let s = String(val ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  /* ===== SIMPANAN LOCALSTORAGE DENGAN TRY/CATCH & AMARAN ===== */
+  function showStoreWarn(msg) {
+    const box = $('#store-warn'), txt = $('#store-warn-txt');
+    txt.textContent = msg;
+    box.classList.remove('hide');
+  }
+  function probeStorage() {
+    try {
+      const k = STORE_KEY + '_test';
+      localStorage.setItem(k, '1');
+      localStorage.removeItem(k);
+      storageOk = true;
+    } catch {
+      storageOk = false;
+      showStoreWarn('Simpanan pelayar (localStorage) disekat. Data hanya kekal semasa halaman ini dibuka — sila buat sandaran JSON.');
+    }
+  }
+  function normalizeState(raw) {
+    const out = emptyState();
+    if (!raw || typeof raw !== 'object') return out;
+    out.meta.teacher = String(raw.meta?.teacher ?? '').slice(0, 80);
+    out.meta.school = String(raw.meta?.school ?? '').slice(0, 100);
+    const lb = String(raw.meta?.lastBackup ?? '');
+    out.meta.lastBackup = lb && Number.isFinite(Date.parse(lb)) ? lb : '';
+    if (Array.isArray(raw.classes)) {
+      out.classes = raw.classes.filter(c => c && c.id && c.name).map(c => ({
+        id: String(c.id),
+        name: String(c.name).trim().slice(0, 60),
+        students: Array.isArray(c.students) ? c.students.filter(s => s && s.id && s.name).map(s => ({
+          id: String(s.id),
+          name: String(s.name).trim().slice(0, 100),
+          guardian: String(s.guardian ?? '').trim().slice(0, 80)
+        })) : []
+      }));
+    }
+    const validTypes = Object.keys(TYPES);
+    if (Array.isArray(raw.collections)) {
+      out.collections = raw.collections.filter(k => k && k.id && k.classId && k.title).map(k => {
+        const recs = {};
+        if (k.records && typeof k.records === 'object') {
+          Object.keys(k.records).forEach(sid => {
+            const r = k.records[sid] || {};
+            recs[String(sid)] = {
+              slip: ['belum', 'setuju', 'tidak'].includes(r.slip) ? r.slip : 'belum',
+              reason: String(r.reason ?? '').slice(0, 120),
+              pay: ['belum', 'separa', 'penuh'].includes(r.pay) ? r.pay : 'belum',
+              paid: parseMoney(r.paid),
+              done: Boolean(r.done)
+            };
+          });
+        }
+        return {
+          id: String(k.id),
+          classId: String(k.classId),
+          title: String(k.title).trim().slice(0, 100),
+          type: validTypes.includes(k.type) ? k.type : 'slip',
+          dueDate: /^\d{4}-\d{2}-\d{2}$/.test(String(k.dueDate ?? '')) ? String(k.dueDate) : '',
+          amount: parseMoney(k.amount),
+          itemNote: String(k.itemNote ?? '').slice(0, 120),
+          records: recs
+        };
+      });
+    }
+    return out;
+  }
+  function loadState() {
+    if (!storageOk) return;
+    try {
+      const s = localStorage.getItem(STORE_KEY);
+      if (s) state = normalizeState(JSON.parse(s));
+    } catch {
+      showStoreWarn('Data simpanan rosak atau tidak dapat dibaca. Anda boleh pulih melalui fail sandaran JSON.');
+    }
+  }
+  function saveState() {
+    if (!storageOk) return;
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      $('#store-warn').classList.add('hide');
+    } catch {
+      showStoreWarn('Gagal menyimpan ke localStorage (mungkin penuh atau disekat). Sila muat turun sandaran JSON sekarang.');
+    }
+  }
+
+  /* ===== DATA CONTOH (NAMA REKAAN) ===== */
+  function buildSampleData() {
+    const c1 = 'c_4a', c2 = 'c_5b';
+    const mkSt = (prefix, list) => list.map((x, i) => ({ id: `${prefix}_${i + 1}`, name: x[0], guardian: x[1] || '' }));
+    const s4 = mkSt('s4', [
+      ['Ahmad Danish bin Azman', 'Puan Salmah'],
+      ['Nur Aisyah binti Razak', 'Encik Razak'],
+      ['Tan Wei Jie', 'Puan Lim'],
+      ['Kavitha a/p Subramaniam', 'Puan Devika'],
+      ['Muhammad Hafiz bin Rosli', ''],
+      ['Chong Mei Ling', 'Encik Chong'],
+      ['Siti Nurul Huda binti Ismail', 'Puan Rohani'],
+      ['Harith Iskandar bin Kamal', ''],
+      ['Priya a/p Nair', 'Encik Nair'],
+      ['Dayang Batrisya binti Awang', 'Puan Dayang']
+    ]);
+    const s5 = mkSt('s5', [
+      ['Amirul Hakim bin Fauzi', 'Encik Fauzi'],
+      ['Wong Kah Lok', ''],
+      ['Farah Nabila binti Zainal', 'Puan Zaiton'],
+      ['Arjun a/l Mohan', 'Puan Geetha'],
+      ['Nurul Izzati binti Hamid', ''],
+      ['Lee Xin Yi', 'Puan Teoh'],
+      ['Imran Syafiq bin Nasir', 'Encik Nasir'],
+      ['Riana anak Jabu', 'Puan Mery']
+    ]);
+    const r = (slip = 'belum', reason = '', pay = 'belum', paid = 0, done = false) => ({ slip, reason, pay, paid, done });
+    return {
+      meta: { teacher: 'Cikgu Nurhana (Contoh)', school: 'SK Taman Harapan (Rekaan)', lastBackup: '' },
+      classes: [{ id: c1, name: '4 Amanah', students: s4 }, { id: c2, name: '5 Bestari', students: s5 }],
+      collections: [
+        {
+          id: 'k_1', classId: c1, title: 'Lawatan ke Muzium Negara', type: 'slip_wang',
+          dueDate: addDays(-3), amount: 25, itemNote: 'Borang kebenaran & bayaran bas',
+          records: {
+            s4_1: r('setuju', '', 'penuh', 25), s4_2: r('setuju', '', 'separa', 10),
+            s4_3: r('setuju', '', 'penuh', 25), s4_4: r('tidak', 'Urusan keluarga', 'belum', 0),
+            s4_5: r('belum', '', 'belum', 0), s4_6: r('setuju', '', 'penuh', 25),
+            s4_7: r('setuju', '', 'belum', 0), s4_8: r('belum', '', 'penuh', 25),
+            s4_9: r('setuju', '', 'penuh', 25), s4_10: r('tidak', 'Anak tidak sihat', 'belum', 0)
+          }
+        },
+        {
+          id: 'k_2', classId: c1, title: 'Sumbangan PIBG Tahunan', type: 'wang',
+          dueDate: addDays(5), amount: 50, itemNote: 'Satu keluarga satu bayaran',
+          records: {
+            s4_1: r('belum', '', 'penuh', 50), s4_2: r('belum', '', 'penuh', 50),
+            s4_3: r('belum', '', 'separa', 20), s4_4: r('belum', '', 'penuh', 50),
+            s4_6: r('belum', '', 'belum', 0), s4_7: r('belum', '', 'separa', 25),
+            s4_9: r('belum', '', 'penuh', 50)
+          }
+        },
+        {
+          id: 'k_3', classId: c1, title: 'Kebenaran Kem Kepimpinan', type: 'slip',
+          dueDate: addDays(1), amount: 0, itemNote: 'Tandatangan ibu bapa di bahagian bawah',
+          records: {
+            s4_1: r('setuju'), s4_2: r('setuju'), s4_3: r('setuju'), s4_4: r('setuju'),
+            s4_5: r('setuju'), s4_6: r('tidak', 'Tuisyen pada tarikh tersebut'), s4_7: r('setuju'), s4_9: r('setuju')
+          }
+        },
+        {
+          id: 'k_4', classId: c2, title: 'Kotak Tisu & Sanitizer Kelas', type: 'barang',
+          dueDate: addDays(-1), amount: 0, itemNote: '1 kotak tisu muka setiap murid',
+          records: {
+            s5_1: r('belum', '', 'belum', 0, true), s5_2: r('belum', '', 'belum', 0, true),
+            s5_3: r('belum', '', 'belum', 0, true), s5_5: r('belum', '', 'belum', 0, true),
+            s5_6: r('belum', '', 'belum', 0, true)
+          }
+        }
+      ]
+    };
+  }
+
+  /* ===== PENGIRAAN STATUS & STATISTIK ===== */
+  const getClass = id => state.classes.find(c => c.id === id) || null;
+  const getCol = id => state.collections.find(k => k.id === id) || null;
+  const getRec = (col, sid) => {
+    const x = col.records?.[sid] || {};
+    return {
+      slip: ['belum', 'setuju', 'tidak'].includes(x.slip) ? x.slip : 'belum',
+      reason: String(x.reason ?? ''),
+      pay: ['belum', 'separa', 'penuh'].includes(x.pay) ? x.pay : 'belum',
+      paid: parseMoney(x.paid),
+      done: Boolean(x.done)
+    };
+  };
+  const setRec = (col, sid, patch) => {
+    if (!col.records) col.records = {};
+    col.records[sid] = { ...getRec(col, sid), ...patch };
+    saveState();
+  };
+  function isDone(col, rec) {
+    if (col.type === 'slip') return rec.slip !== 'belum';
+    if (col.type === 'wang') return rec.pay === 'penuh';
+    if (col.type === 'slip_wang') return rec.slip === 'tidak' || (rec.slip === 'setuju' && rec.pay === 'penuh');
+    return rec.done;
+  }
+  function paidOf(col, rec) {
+    if (!hasMoney(col.type)) return 0;
+    if (rec.pay === 'penuh') return col.amount;
+    if (rec.pay === 'separa') return parseMoney(rec.paid);
+    return 0;
+  }
+  function calcCol(col) {
+    const cls = getClass(col.classId);
+    const sts = cls ? cls.students : [];
+    const st = {
+      total: sts.length, done: 0, pending: 0,
+      slipSetuju: 0, slipTidak: 0, slipBelum: 0,
+      payPenuh: 0, paySepara: 0, payBelum: 0,
+      collected: 0, target: 0, balance: 0, overdue: false, diff: daysDiff(col.dueDate)
+    };
+    let declinedInMoney = 0;
+    sts.forEach(s => {
+      const r = getRec(col, s.id);
+      if (isDone(col, r)) st.done++; else st.pending++;
+      if (hasSlip(col.type)) {
+        if (r.slip === 'setuju') st.slipSetuju++;
+        else if (r.slip === 'tidak') st.slipTidak++;
+        else st.slipBelum++;
+      }
+      if (hasMoney(col.type)) {
+        const p = paidOf(col, r);
+        st.collected += p;
+        if (col.type === 'slip_wang' && r.slip === 'tidak') {
+          declinedInMoney++;
+        } else {
+          if (r.pay === 'penuh') st.payPenuh++;
+          else if (r.pay === 'separa') st.paySepara++;
+          else st.payBelum++;
+        }
+      }
+    });
+    if (hasMoney(col.type)) {
+      st.target = Math.max(0, sts.length - declinedInMoney) * col.amount;
+      st.collected = Math.round(st.collected * 100) / 100;
+      st.balance = Math.max(0, Math.round((st.target - st.collected) * 100) / 100);
+    }
+    st.overdue = Boolean(col.dueDate && st.diff !== null && st.diff < 0 && st.pending > 0);
+    return st;
+  }
+  function dueBadgeHtml(col, st) {
+    if (!col.dueDate) return '<span class="badge">Tiada tarikh</span>';
+    if (st.pending === 0 && st.total > 0) return '<span class="badge b-ok">Selesai</span>';
+    if (st.overdue) return `<span class="badge b-bad">LEWAT ${Math.abs(st.diff)}h</span>`;
+    if (st.diff === 0) return '<span class="badge b-warn">Hari ini</span>';
+    if (st.diff === 1) return '<span class="badge b-warn">Esok</span>';
+    return `<span class="badge">${st.diff} hari lagi</span>`;
+  }
+  function backupAlertInfo() {
+    if (!state.classes.length && !state.collections.length) return null;
+    const lb = state.meta.lastBackup;
+    const ms = lb ? Date.parse(lb) : NaN;
+    if (!Number.isFinite(ms)) return { msg: 'Anda belum pernah membuat sandaran data.' };
+    const diffMs = Date.now() - ms;
+    if (diffMs > 7 * 86400000) {
+      return { msg: `Sudah ${Math.floor(diffMs / 86400000)} hari sejak sandaran terakhir (${fmtIsoDate(lb)}).` };
+    }
+    return null;
+  }
+
+  /* ===== PEMBINA MESEJ WHATSAPP (KUMPULAN TANPA NAMA & PERIBADI) ===== */
+  function buildGroupMsg(col) {
+    const cls = getClass(col.classId);
+    const st = calcCol(col);
+    const salam = ui.greet === 'salam' ? 'Assalamualaikum & Salam Sejahtera' : 'Salam Sejahtera';
+    const lines = [
+      `${salam} ibu bapa/penjaga *${cls?.name || '-'}*,`,
+      '',
+      `📌 *${col.title}* (${TYPES[col.type].l})`,
+    ];
+    if (hasMoney(col.type)) lines.push(`💰 Amaun: *${rm(col.amount)}*`);
+    if (col.itemNote) lines.push(`📝 Catatan: ${col.itemNote}`);
+    if (col.dueDate) lines.push(`📅 Tarikh akhir: *${fmtDate(col.dueDate)}*${st.overdue ? ' (LEWAT)' : ''}`);
+    lines.push('', `*Ringkasan semasa (bilangan sahaja):*`);
+    lines.push(`✅ Selesai: ${st.done}/${st.total} murid`);
+    lines.push(`⏳ Belum selesai: *${st.pending} murid*`);
+    if (hasSlip(col.type)) {
+      lines.push(`• Slip belum dihantar: ${st.slipBelum} murid`);
+      if (st.slipTidak > 0) lines.push(`• Tidak setuju: ${st.slipTidak} murid`);
+    }
+    if (hasMoney(col.type)) {
+      lines.push(`• Belum bayar: ${st.payBelum} murid`);
+      if (st.paySepara > 0) lines.push(`• Bayaran separa: ${st.paySepara} murid`);
+    }
+    lines.push('', 'Mohon kerjasama ibu bapa/penjaga untuk melengkapkan urusan ini. Terima kasih. 🙏');
+    if (state.meta.teacher) lines.push(`— ${state.meta.teacher}`);
+    return lines.join('\n');
+  }
+  function buildPersonalMsg(col, student) {
+    const cls = getClass(col.classId);
+    const r = getRec(col, student.id);
+    const salam = ui.greet === 'salam' ? 'Assalamualaikum & Salam Sejahtera' : 'Salam Sejahtera';
+    const penjaga = student.guardian ? student.guardian : `Ibu bapa/Penjaga ${student.name}`;
+    const p = paidOf(col, r);
+    const baki = Math.max(0, Math.round((col.amount - p) * 100) / 100);
+    const lines = [`${salam} ${penjaga},`, '', `Makluman *${col.title}* bagi *${student.name}* (${cls?.name || '-'}):`];
+    if (col.type === 'slip') {
+      if (r.slip === 'setuju') lines.push('✅ Slip balasan telah diterima (Setuju). Terima kasih!');
+      else if (r.slip === 'tidak') lines.push(`ℹ️ Slip balasan telah diterima (Tidak Setuju${r.reason ? ' — ' + r.reason : ''}). Terima kasih atas makluman.`);
+      else lines.push('⏳ Pihak sekolah belum menerima slip balasan. Mohon kerjasama menghantar slip tersebut.');
+    } else if (col.type === 'wang') {
+      if (r.pay === 'penuh') lines.push(`✅ Bayaran penuh *${rm(col.amount)}* telah diterima. Terima kasih!`);
+      else if (r.pay === 'separa') lines.push(`⏳ Bayaran separa *${rm(p)}* telah diterima. Baki bayaran: *${rm(baki)}*.`);
+      else lines.push(`⏳ Bayaran sebanyak *${rm(col.amount)}* belum diterima. Mohon kerjasama melengkapkan bayaran.`);
+    } else if (col.type === 'slip_wang') {
+      if (r.slip === 'tidak') {
+        lines.push(`ℹ️ Status: *Tidak Setuju*${r.reason ? ' (' + r.reason + ')' : ''}. Terima kasih atas makluman.`);
+        if (p > 0) lines.push(`Nota: Bayaran ${rm(p)} telah direkodkan — sila maklumkan jika perlu urusan pemulangan.`);
+      } else if (r.slip === 'setuju' && r.pay === 'penuh') {
+        lines.push(`✅ Slip balasan (Setuju) dan bayaran penuh *${rm(col.amount)}* telah diterima. Terima kasih!`);
+      } else {
+        const slipTxt = r.slip === 'setuju' ? '✅ Slip: Setuju (diterima)' : '⏳ Slip: Belum diterima';
+        const payTxt = r.pay === 'penuh' ? `✅ Bayaran: Penuh (${rm(col.amount)})`
+          : r.pay === 'separa' ? `⏳ Bayaran: Separa (${rm(p)}), baki *${rm(baki)}*`
+          : `⏳ Bayaran: Belum diterima (*${rm(col.amount)}*)`;
+        lines.push(slipTxt, payTxt);
+      }
+    } else {
+      const nota = col.itemNote ? ` (${col.itemNote})` : '';
+      if (r.done) lines.push(`✅ Barang${nota} telah diterima. Terima kasih!`);
+      else lines.push(`⏳ Barang${nota} belum diterima. Mohon kerjasama membawanya ke sekolah.`);
+    }
+    if (col.dueDate && !isDone(col, r)) lines.push(`📅 Tarikh akhir: *${fmtDate(col.dueDate)}*${daysDiff(col.dueDate) < 0 ? ' (LEWAT)' : ''}`);
+    if (state.meta.teacher) lines.push('', `Terima kasih.`, `— ${state.meta.teacher}`);
+    else lines.push('', 'Terima kasih atas kerjasama. 🙏');
+    return lines.join('\n');
+  }
+
+  /* ===== MODAL, TOAST & SALIN PAPAN KLIP ===== */
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.remove('hide');
+    clearTimeout(ui.toastTimer);
+    ui.toastTimer = setTimeout(() => el.classList.add('hide'), 2600);
+  }
+  function closeModal() {
+    const root = $('#modal-root');
+    root.classList.add('hide');
+    root.innerHTML = '';
+  }
+  function openModal(html, onBind) {
+    const root = $('#modal-root');
+    root.innerHTML = `<div class="modal-bg" data-close-bg="1"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+    root.classList.remove('hide');
+    const bg = $('.modal-bg', root);
+    bg.addEventListener('click', e => { if (e.target === bg) closeModal(); });
+    root.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+    if (onBind) onBind(root);
+  }
+  function confirmBox(title, msg, okLabel, onOk, danger = true) {
+    openModal(
+      `<h3>${esc(title)}</h3><p class="muted" style="margin:0">${esc(msg)}</p>
+       <div class="row"><button class="btn btn-out grow" data-close>Batal</button>
+       <button class="btn ${danger ? 'btn-bad' : 'btn-pri'} grow" id="cfm-ok">${esc(okLabel)}</button></div>`,
+      r => $('#cfm-ok', r).addEventListener('click', () => { closeModal(); onOk(); })
+    );
+  }
+  // Cuba salin dengan execCommand; jika disekat, tunjuk kotak teks untuk salin manual
+  function copyText(text, fallbackTitle = 'Salin Teks Manual') {
+    let ok = false;
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch { ok = false; }
+    if (ok) { toast('Teks berjaya disalin!'); return true; }
+    openModal(
+      `<h3>${esc(fallbackTitle)}</h3>
+       <div class="banner" style="border-radius:8px;border:1px solid var(--line)"><span>Salin automatik disekat oleh pelayar. Sila tekan lama teks di bawah (atau Ctrl+C) untuk salin manual.</span></div>
+       <textarea id="man-copy" readonly style="min-height:170px">${esc(text)}</textarea>
+       <button class="btn btn-pri btn-full" data-close>Tutup</button>`,
+      r => { const ta = $('#man-copy', r); ta.focus(); ta.select(); }
+    );
+    return false;
+  }
+
+  /* ===== PAPARAN MODAL FUNGSI ===== */
+  function openWaModal(col, student = null) {
+    const isGrp = !student;
+    const renderMsg = () => isGrp ? buildGroupMsg(col) : buildPersonalMsg(col, student);
+    openModal(
+      `<div class="row-sb"><h3>${isGrp ? 'Peringatan WhatsApp Kumpulan' : 'Mesej Peribadi Penjaga'}</h3><button class="btn btn-sm btn-out" data-close>Tutup</button></div>
+       <p class="muted small" style="margin:0">${isGrp ? 'Privasi terjaga: mesej ini hanya mengandungi BILANGAN tanpa nama murid.' : 'Untuk penjaga: ' + esc(student.name)}</p>
+       <div class="row"><button class="chip ${ui.greet === 'salam' ? 'on' : ''}" id="g-salam">Assalamualaikum &amp; Salam</button><button class="chip ${ui.greet === 'umum' ? 'on' : ''}" id="g-umum">Salam Sejahtera</button></div>
+       <textarea id="wa-txt" readonly style="min-height:210px;font-size:13.5px">${esc(renderMsg())}</textarea>
+       <div id="wa-warn" class="banner hide" style="border-radius:8px;border:1px solid var(--line)"><span>Salin automatik disekat. Tekan dan tahan teks di atas untuk salin manual.</span></div>
+       <button class="btn btn-pri btn-full" id="wa-copy">${IC.wa} Salin Mesej</button>`,
+      r => {
+        const ta = $('#wa-txt', r), warn = $('#wa-warn', r);
+        const setG = g => {
+          ui.greet = g;
+          $('#g-salam', r).classList.toggle('on', g === 'salam');
+          $('#g-umum', r).classList.toggle('on', g === 'umum');
+          ta.value = renderMsg();
+        };
+        $('#g-salam', r).addEventListener('click', () => setG('salam'));
+        $('#g-umum', r).addEventListener('click', () => setG('umum'));
+        $('#wa-copy', r).addEventListener('click', () => {
+          let ok = false;
+          try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); ok = document.execCommand('copy'); } catch { ok = false; }
+          if (ok) toast('Mesej WhatsApp disalin!');
+          else { warn.classList.remove('hide'); ta.focus(); ta.select(); }
+        });
+      }
+    );
+  }
+  function openReasonModal(col, student) {
+    const rec = getRec(col, student.id);
+    const presets = ['Urusan keluarga', 'Anak tidak sihat', 'Tiada pengangkutan', 'Pertindihan aktiviti'];
+    openModal(
+      `<h3>Sebab Tidak Setuju</h3>
+       <p class="muted small" style="margin:0">${esc(student.name)}</p>
+       <div class="preset-row">${presets.map(p => `<button class="chip" type="button" data-pre="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+       <div class="fg"><label class="lbl" for="rs-in">Sebab (pilihan)</label><input id="rs-in" maxlength="120" value="${esc(rec.reason)}" placeholder="Contoh: Ada urusan keluarga"></div>
+       <div class="row"><button class="btn btn-out grow" data-close>Langkau</button><button class="btn btn-pri grow" id="rs-save">Simpan</button></div>`,
+      r => {
+        const inp = $('#rs-in', r);
+        r.querySelectorAll('[data-pre]').forEach(b => b.addEventListener('click', () => { inp.value = b.dataset.pre; }));
+        $('#rs-save', r).addEventListener('click', () => {
+          setRec(col, student.id, { slip: 'tidak', reason: inp.value.trim() });
+          closeModal(); renderDetailDynamic();
+        });
+        inp.focus();
+      }
+    );
+  }
+  function openPartialModal(col, student) {
+    const rec = getRec(col, student.id);
+    const half = Math.round((col.amount / 2) * 100) / 100;
+    openModal(
+      `<h3>Bayaran Separa (RM)</h3>
+       <p class="muted small" style="margin:0">${esc(student.name)} — Sasaran: ${rm(col.amount)}</p>
+       <div class="row"><button class="chip" type="button" id="p-half">Separuh (${rm(half)})</button><button class="chip" type="button" id="p-ten">RM10</button><button class="chip" type="button" id="p-full">Penuh (${rm(col.amount)})</button></div>
+       <div class="fg"><label class="lbl" for="p-in">Jumlah telah dibayar (RM)</label><input id="p-in" type="number" step="0.10" min="0" inputmode="decimal" value="${rec.paid > 0 && rec.paid < col.amount ? rec.paid.toFixed(2) : ''}" placeholder="0.00"></div>
+       <div class="row"><button class="btn btn-out grow" data-close>Tutup</button><button class="btn btn-pri grow" id="p-save">Simpan</button></div>`,
+      r => {
+        const inp = $('#p-in', r);
+        $('#p-half', r).addEventListener('click', () => inp.value = half.toFixed(2));
+        $('#p-ten', r).addEventListener('click', () => inp.value = '10.00');
+        $('#p-full', r).addEventListener('click', () => inp.value = col.amount.toFixed(2));
+        $('#p-save', r).addEventListener('click', () => {
+          const val = parseMoney(inp.value);
+          if (val <= 0) setRec(col, student.id, { pay: 'belum', paid: 0 });
+          else if (col.amount > 0 && val >= col.amount) setRec(col, student.id, { pay: 'penuh', paid: col.amount });
+          else setRec(col, student.id, { pay: 'separa', paid: val });
+          closeModal(); renderDetailDynamic();
+        });
+        inp.focus();
+      }
+    );
+  }
+  function openClassModal(cls = null) {
+    openModal(
+      `<h3>${cls ? 'Ubah Nama Kelas' : 'Tambah Kelas Baru'}</h3>
+       <div class="fg"><label class="lbl" for="c-name">Nama Kelas</label><input id="c-name" maxlength="60" value="${esc(cls?.name || '')}" placeholder="Contoh: 4 Amanah"></div>
+       <div class="row"><button class="btn btn-out grow" data-close>Batal</button><button class="btn btn-pri grow" id="c-save">Simpan</button></div>`,
+      r => {
+        const inp = $('#c-name', r);
+        $('#c-save', r).addEventListener('click', () => {
+          const name = inp.value.trim();
+          if (!name) { toast('Sila masukkan nama kelas.'); inp.focus(); return; }
+          if (cls) cls.name = name;
+          else { const nc = { id: uid('c'), name, students: [] }; state.classes.push(nc); ui.activeCls = nc.id; }
+          saveState(); closeModal(); render(); toast(cls ? 'Kelas dikemas kini.' : 'Kelas berjaya ditambah.');
+        });
+        inp.focus();
+      }
+    );
+  }
+  function openPasteModal(cls) {
+    openModal(
+      `<h3>Tampal Senarai Nama — ${esc(cls.name)}</h3>
+       <p class="muted small" style="margin:0">Satu nama setiap baris. Nombor giliran (seperti 1., 02), 3 -, Bil. 4:) akan dibuang secara automatik.</p>
+       <textarea id="paste-in" style="min-height:170px" placeholder="1. Ahmad bin Ali&#10;2) Siti Nur binti Razak&#10;03 - Tan Wei Ming"></textarea>
+       <div class="row"><button class="btn btn-out grow" data-close>Batal</button><button class="btn btn-pri grow" id="paste-save">Tambah Murid</button></div>`,
+      r => {
+        $('#paste-save', r).addEventListener('click', () => {
+          const raw = $('#paste-in', r).value.split('\n');
+          const seen = new Set(cls.students.map(s => s.name.toLowerCase()));
+          let added = 0, dup = 0;
+          raw.forEach(line => {
+            const name = cleanName(line);
+            if (!name) return;
+            const key = name.toLowerCase();
+            if (seen.has(key)) { dup++; return; }
+            seen.add(key);
+            cls.students.push({ id: uid('s'), name: name.slice(0, 100), guardian: '' });
+            added++;
+          });
+          if (added === 0) { toast(dup ? 'Semua nama sudah wujud.' : 'Tiada nama sah dijumpai.'); return; }
+          saveState(); closeModal(); render();
+          toast(`${added} murid ditambah${dup ? ', ' + dup + ' pendua dilangkau' : ''}.`);
+        });
+      }
+    );
+  }
+  function openStudentModal(cls, st = null) {
+    openModal(
+      `<h3>${st ? 'Ubah Maklumat Murid' : 'Tambah Seorang Murid'}</h3>
+       <div class="fg"><label class="lbl" for="s-nm">Nama Murid</label><input id="s-nm" maxlength="100" value="${esc(st?.name || '')}" placeholder="Nama penuh murid"></div>
+       <div class="fg"><label class="lbl" for="s-gd">Nama Penjaga (pilihan, untuk mesej WA)</label><input id="s-gd" maxlength="80" value="${esc(st?.guardian || '')}" placeholder="Contoh: Puan Aminah"></div>
+       <div class="row"><button class="btn btn-out grow" data-close>Batal</button><button class="btn btn-pri grow" id="s-save">Simpan</button></div>`,
+      r => {
+        $('#s-save', r).addEventListener('click', () => {
+          const name = cleanName($('#s-nm', r).value);
+          if (!name) { toast('Sila masukkan nama murid.'); return; }
+          const guardian = $('#s-gd', r).value.trim();
+          if (st) { st.name = name; st.guardian = guardian; }
+          else cls.students.push({ id: uid('s'), name, guardian });
+          saveState(); closeModal(); render(); toast(st ? 'Murid dikemas kini.' : 'Murid ditambah.');
+        });
+        $('#s-nm', r).focus();
+      }
+    );
+  }
+  function openColModal(col = null) {
+    if (!state.classes.length) {
+      toast('Sila cipta kelas dahulu sebelum menambah kutipan.');
+      ui.tab = 'classes'; render(); openClassModal(); return;
+    }
+    const defCls = col?.classId || (ui.colCls !== 'all' ? ui.colCls : state.classes[0].id);
+    const curType = col?.type || 'slip_wang';
+    openModal(
+      `<h3>${col ? 'Ubah Kutipan' : 'Kutipan Baru'}</h3>
+       <div class="fg"><label class="lbl" for="k-cls">Kelas</label><select id="k-cls">${state.classes.map(c => `<option value="${esc(c.id)}" ${c.id === defCls ? 'selected' : ''}>${esc(c.name)} (${c.students.length} murid)</option>`).join('')}</select></div>
+       <div class="fg"><label class="lbl" for="k-ttl">Tajuk Kutipan</label><input id="k-ttl" maxlength="100" value="${esc(col?.title || '')}" placeholder="Contoh: Lawatan ke Muzium Negara"></div>
+       <div class="fg"><label class="lbl" for="k-typ">Jenis Kutipan</label><select id="k-typ">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${k === curType ? 'selected' : ''}>${esc(v.l)} — ${esc(v.full)}</option>`).join('')}</select></div>
+       <div class="g2">
+         <div class="fg" id="k-amt-w"><label class="lbl" for="k-amt">Amaun (RM)</label><input id="k-amt" type="number" step="0.10" min="0" inputmode="decimal" value="${col?.amount ? col.amount.toFixed(2) : ''}" placeholder="0.00"></div>
+         <div class="fg"><label class="lbl" for="k-due">Tarikh Akhir</label><input id="k-due" type="date" value="${esc(col?.dueDate || '')}"></div>
+       </div>
+       <div class="fg"><label class="lbl" for="k-note">Catatan / Butiran (pilihan)</label><input id="k-note" maxlength="120" value="${esc(col?.itemNote || '')}" placeholder="Contoh: 1 kotak tisu / Borang lawatan"></div>
+       <div class="row">${col ? `<button class="btn btn-bad" id="k-del">${IC.del}</button>` : ''}<button class="btn btn-out grow" data-close>Batal</button><button class="btn btn-pri grow" id="k-save">Simpan</button></div>`,
+      r => {
+        const typEl = $('#k-typ', r), amtW = $('#k-amt-w', r);
+        const syncType = () => amtW.classList.toggle('hide', !hasMoney(typEl.value));
+        typEl.addEventListener('change', syncType); syncType();
+        if (col) $('#k-del', r).addEventListener('click', () => {
+          confirmBox('Padam Kutipan?', `Padam "${col.title}" dan semua rekod murid di dalamnya?`, 'Padam', () => {
+            state.collections = state.collections.filter(k => k.id !== col.id);
+            ui.activeCol = null; saveState(); render(); toast('Kutipan dipadam.');
+          });
+        });
+        $('#k-save', r).addEventListener('click', () => {
+          const title = $('#k-ttl', r).value.trim();
+          const type = typEl.value;
+          const amount = hasMoney(type) ? parseMoney($('#k-amt', r).value) : 0;
+          if (!title) { toast('Sila masukkan tajuk kutipan.'); return; }
+          if (hasMoney(type) && amount <= 0) { toast('Sila masukkan amaun RM lebih daripada 0.'); return; }
+          const data = { classId: $('#k-cls', r).value, title, type, amount, dueDate: $('#k-due', r).value, itemNote: $('#k-note', r).value.trim() };
+          if (col) Object.assign(col, data);
+          else { const nk = { id: uid('k'), ...data, records: {} }; state.collections.unshift(nk); ui.activeCol = nk.id; ui.tab = 'cols'; ui.filter = 'all'; ui.search = ''; }
+          saveState(); closeModal(); render(); toast(col ? 'Kutipan dikemas kini.' : 'Kutipan baru dicipta.');
+        });
+      }
+    );
+  }
+
+  /* ===== EKSPORT CSV (BOM + ELAK SUNTIKAN FORMULA) & LAPORAN CETAK ===== */
+  function downloadBlob(content, mime, filename) {
+    try {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return true;
+    } catch { return false; }
+  }
+  // Modal teks boleh salin untuk CSV & sandaran JSON jika muat turun disekat
+  function openExportModal(opts) {
+    const { title, text, dlText, mime, filename, info, warnMsg = '', showMarkBackup = false, onOk } = opts;
+    openModal(
+      `<div class="row-sb"><h3>${esc(title)}</h3><button class="btn btn-sm btn-out" data-close>Tutup</button></div>
+       <div class="banner ${warnMsg ? '' : 'hide'}" id="exp-warn" style="border-radius:8px;border:1px solid var(--line)"><span>${esc(warnMsg)}</span></div>
+       <p class="muted small" style="margin:0">${esc(info)}</p>
+       <textarea id="exp-txt" readonly style="min-height:190px;font-family:monospace;font-size:12px">${esc(text)}</textarea>
+       <div class="g2">
+         <button class="btn btn-pri btn-sm" id="exp-copy">Salin Teks</button>
+         <button class="btn btn-out btn-sm" id="exp-dl">Muat Turun Fail</button>
+       </div>
+       ${showMarkBackup ? '<button class="btn btn-ok btn-sm btn-full" id="exp-mark">Tanda Sandaran Sudah Disimpan</button>' : ''}`,
+      r => {
+        const ta = $('#exp-txt', r), warn = $('#exp-warn', r), mk = $('#exp-mark', r);
+        const showW = msg => { warn.firstElementChild.textContent = msg; warn.classList.remove('hide'); ta.focus(); ta.select(); };
+        $('#exp-copy', r).addEventListener('click', () => {
+          let ok = false;
+          try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); ok = document.execCommand('copy'); } catch { ok = false; }
+          if (ok) { toast('Teks berjaya disalin!'); if (onOk) onOk(); if (mk) mk.classList.add('hide'); }
+          else showW('Salin automatik disekat. Tekan lama teks di atas (atau Ctrl+C) untuk salin manual.');
+        });
+        $('#exp-dl', r).addEventListener('click', () => {
+          if (downloadBlob(dlText ?? text, mime, filename)) { toast('Muat turun fail dimulakan. Jika disekat, salin teks di atas.'); if (onOk) onOk(); if (mk) mk.classList.add('hide'); }
+          else showW('Muat turun disekat oleh pelayar. Sila salin teks di atas secara manual.');
+        });
+        if (mk) mk.addEventListener('click', () => { if (onOk) onOk(); mk.classList.add('hide'); toast('Tarikh sandaran dikemas kini.'); });
+      }
+    );
+  }
+  function exportCsv(col) {
+    const cls = getClass(col.classId);
+    const sts = cls ? cls.students : [];
+    const header = ['Bil', 'Nama Murid', 'Penjaga', 'Status Selesai'];
+    if (hasSlip(col.type)) header.push('Slip Balasan', 'Sebab Tidak Setuju');
+    if (hasMoney(col.type)) header.push('Status Bayaran', 'Dibayar (RM)', 'Baki (RM)');
+    if (col.type === 'barang') header.push('Status Barang');
+    const rows = [header.map(csvCell).join(',')];
+    sts.forEach((s, i) => {
+      const r = getRec(col, s.id);
+      const row = [i + 1, s.name, s.guardian || '', isDone(col, r) ? 'Selesai' : 'Belum'];
+      if (hasSlip(col.type)) row.push(r.slip === 'setuju' ? 'Setuju' : r.slip === 'tidak' ? 'Tidak Setuju' : 'Belum', r.slip === 'tidak' ? r.reason : '');
+      if (hasMoney(col.type)) {
+        const exc = col.type === 'slip_wang' && r.slip === 'tidak';
+        const p = paidOf(col, r);
+        row.push(exc ? 'Dikecualikan' : r.pay === 'penuh' ? 'Penuh' : r.pay === 'separa' ? 'Separa' : 'Belum', p.toFixed(2), exc ? '0.00' : Math.max(0, col.amount - p).toFixed(2));
+      }
+      if (col.type === 'barang') row.push(r.done ? 'Sudah' : 'Belum');
+      rows.push(row.map(csvCell).join(','));
+    });
+    const csvBody = rows.join('\r\n');
+    const csvFile = '\uFEFF' + csvBody;
+    const safeName = (col.title + '_' + (cls?.name || '')).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'laporan';
+    const fname = `kutip_${safeName}.csv`;
+    const dlOk = downloadBlob(csvFile, 'text/csv;charset=utf-8', fname);
+    openExportModal({
+      title: 'Eksport CSV',
+      text: csvBody,
+      dlText: csvFile,
+      mime: 'text/csv;charset=utf-8',
+      filename: fname,
+      warnMsg: dlOk ? '' : 'Muat turun automatik disekat oleh pelayar. Sila salin teks CSV di bawah secara manual.',
+      info: dlOk
+        ? 'Muat turun fail CSV telah dimulakan. Jika disekat dalam paparan pratonton, sila salin teks CSV di bawah.'
+        : 'Salin teks CSV di bawah dan simpan sebagai fail .csv atau tampal ke dalam hamparan.'
+    });
+  }
+  function buildReportText(col) {
+    const cls = getClass(col.classId);
+    const st = calcCol(col);
+    const sts = cls ? cls.students : [];
+    const lines = [];
+    if (state.meta.school) lines.push(state.meta.school.toUpperCase());
+    lines.push(`LAPORAN KUTIPAN: ${col.title}`);
+    lines.push(`Kelas: ${cls?.name || '-'} | Jenis: ${TYPES[col.type].full}`);
+    lines.push(`Tarikh Akhir: ${fmtDate(col.dueDate)} | Tarikh Laporan: ${fmtDate(todayStr())}`);
+    if (col.itemNote) lines.push(`Catatan: ${col.itemNote}`);
+    lines.push('', 'RINGKASAN:');
+    lines.push(`Jumlah Murid: ${st.total} | Selesai: ${st.done} | Belum Selesai: ${st.pending}`);
+    if (hasSlip(col.type)) lines.push(`Slip — Setuju: ${st.slipSetuju}, Tidak Setuju: ${st.slipTidak}, Belum: ${st.slipBelum}`);
+    if (hasMoney(col.type)) lines.push(`Wang — Amaun: ${rm(col.amount)} | Dikutip: ${rm(st.collected)} / ${rm(st.target)} | Baki: ${rm(st.balance)}`);
+    lines.push('', 'SENARAI MURID:');
+    if (!sts.length) lines.push('(Tiada murid berdaftar)');
+    sts.forEach((s, i) => {
+      const r = getRec(col, s.id);
+      const parts = [];
+      if (hasSlip(col.type)) {
+        const sl = r.slip === 'setuju' ? 'Setuju' : r.slip === 'tidak' ? `Tidak Setuju${r.reason ? ' (' + r.reason + ')' : ''}` : 'Belum';
+        parts.push(`Slip: ${sl}`);
+      }
+      if (hasMoney(col.type)) {
+        const exc = col.type === 'slip_wang' && r.slip === 'tidak';
+        const p = paidOf(col, r);
+        parts.push(exc ? 'Bayaran: Dikecualikan' : `Bayaran: ${r.pay === 'penuh' ? 'Penuh' : r.pay === 'separa' ? 'Separa' : 'Belum'} (${rm(p)}, baki ${rm(Math.max(0, col.amount - p))})`);
+      }
+      if (col.type === 'barang') parts.push(`Barang: ${r.done ? 'Sudah' : 'Belum'}`);
+      lines.push(`${i + 1}. ${s.name} — ${parts.join(' | ')}`);
+    });
+    lines.push('', 'Tandatangan Guru: ___________________');
+    if (state.meta.teacher) lines.push(state.meta.teacher);
+    lines.push(`Tarikh: ${fmtDate(todayStr())}`);
+    return lines.join('\n');
+  }
+  function closeReport() {
+    const area = $('#print-area');
+    area.classList.remove('show');
+    area.innerHTML = '';
+    document.body.classList.remove('rpt-open');
+  }
+  function printReport(col) {
+    const cls = getClass(col.classId);
+    const st = calcCol(col);
+    const sts = cls ? cls.students : [];
+    const ths = ['<th>Bil</th><th>Nama Murid</th>'];
+    if (hasSlip(col.type)) ths.push('<th>Slip</th><th>Sebab</th>');
+    if (hasMoney(col.type)) ths.push('<th>Bayaran</th><th>Dibayar</th><th>Baki</th>');
+    if (col.type === 'barang') ths.push('<th>Status Barang</th>');
+    const bodyRows = sts.map((s, i) => {
+      const r = getRec(col, s.id);
+      const tds = [`<td>${i + 1}</td><td>${esc(s.name)}</td>`];
+      if (hasSlip(col.type)) tds.push(`<td>${r.slip === 'setuju' ? 'Setuju' : r.slip === 'tidak' ? 'Tidak Setuju' : 'Belum'}</td><td>${esc(r.slip === 'tidak' ? r.reason : '-')}</td>`);
+      if (hasMoney(col.type)) {
+        const exc = col.type === 'slip_wang' && r.slip === 'tidak';
+        const p = paidOf(col, r);
+        tds.push(`<td>${exc ? 'Dikecualikan' : r.pay === 'penuh' ? 'Penuh' : r.pay === 'separa' ? 'Separa' : 'Belum'}</td><td>${rm(p)}</td><td>${exc ? '-' : rm(Math.max(0, col.amount - p))}</td>`);
+      }
+      if (col.type === 'barang') tds.push(`<td>${r.done ? 'Sudah' : 'Belum'}</td>`);
+      return `<tr>${tds.join('')}</tr>`;
+    }).join('');
+    const preCols = 2 + (hasSlip(col.type) ? 2 : 0);
+    const footRow = hasMoney(col.type)
+      ? `<tfoot><tr><td colspan="${preCols + 1}" style="text-align:right">Jumlah</td><td>${rm(st.collected)}</td><td>${rm(st.balance)}</td></tr></tfoot>`
+      : '';
+    const area = $('#print-area');
+    area.innerHTML = `
+      <div class="rpt-bar">
+        <div class="row wrap" style="gap:6px">
+          <button class="btn btn-pri btn-sm grow" style="min-height:40px" id="rpt-print">${IC.print} Cetak</button>
+          <button class="btn btn-out btn-sm grow" style="min-height:40px;background:var(--card)" id="rpt-copy">Salin Laporan</button>
+          <button class="btn btn-bad btn-sm" style="min-height:40px" id="rpt-close">Tutup</button>
+        </div>
+        <div id="rpt-warn" class="banner hide" role="alert" style="border-radius:8px;border:1px solid var(--line)"></div>
+      </div>
+      <div class="rpt-paper">
+        <div class="rpt-sch">${esc(state.meta.school || 'Nama Sekolah: (Belum ditetapkan di Tetapan)')}</div>
+        <h1>Laporan Kutipan: ${esc(col.title)}</h1>
+        <div class="rpt-meta">Kelas: <strong>${esc(cls?.name || '-')}</strong> &bull; Jenis: ${esc(TYPES[col.type].full)} &bull; Tarikh Akhir: ${esc(fmtDate(col.dueDate))} &bull; Tarikh Laporan: ${esc(fmtDate(todayStr()))}</div>
+        ${col.itemNote ? `<div class="rpt-meta">Catatan: ${esc(col.itemNote)}</div>` : ''}
+        <div class="p-sum">
+          <span><strong>Jumlah Murid:</strong> ${st.total}</span>
+          <span><strong>Selesai:</strong> ${st.done}</span>
+          <span><strong>Belum Selesai:</strong> ${st.pending}</span>
+          ${hasSlip(col.type) ? `<span><strong>Tidak Setuju:</strong> ${st.slipTidak}</span>` : ''}
+          ${hasMoney(col.type) ? `<span><strong>Amaun:</strong> ${rm(col.amount)}</span><span><strong>Dikutip:</strong> ${rm(st.collected)} / ${rm(st.target)}</span><span><strong>Baki:</strong> ${rm(st.balance)}</span>` : ''}
+        </div>
+        <div class="tbl-wrap"><table><thead><tr>${ths.join('')}</tr></thead><tbody>${bodyRows || `<tr><td colspan="${ths.length}">Tiada murid.</td></tr>`}</tbody>${footRow}</table></div>
+        <div class="p-sig">
+          <div class="p-sig-box"><div class="p-line"></div><div><strong>Tandatangan Guru</strong></div><div>${esc(state.meta.teacher || '___________________')}</div></div>
+          <div class="p-sig-box"><div>Tarikh: <strong>${esc(fmtDate(todayStr()))}</strong></div><div style="margin-top:4px">${esc(state.meta.school || '')}</div></div>
+        </div>
+      </div>`;
+    area.classList.add('show');
+    area.scrollTop = 0;
+    document.body.classList.add('rpt-open');
+    $('#rpt-close', area).addEventListener('click', closeReport);
+    $('#rpt-copy', area).addEventListener('click', () => copyText(buildReportText(col), 'Salin Laporan Manual'));
+    $('#rpt-print', area).addEventListener('click', () => {
+      const warn = $('#rpt-warn', area);
+      warn.classList.add('hide');
+      let fired = false, err = false;
+      const onBP = () => { fired = true; };
+      try { window.addEventListener('beforeprint', onBP); } catch {}
+      try {
+        if (typeof window.print !== 'function') err = true;
+        else window.print();
+      } catch { err = true; }
+      setTimeout(() => {
+        try { window.removeEventListener('beforeprint', onBP); } catch {}
+        if ((err || !fired) && area.classList.contains('show')) {
+          warn.textContent = 'Cetakan automatik disekat atau tidak tersedia dalam paparan pratonton ini. Jika dialog cetak tidak muncul, sila tekan "Salin Laporan" atau buka fail HTML ini terus dalam pelayar (Chrome/Safari) untuk mencetak.';
+          warn.classList.remove('hide');
+        }
+      }, 600);
+    });
+  }
+
+  /* ===== SANDARAN & PULIH JSON ===== */
+  function markBackupDone(stamp) {
+    state.meta.lastBackup = stamp;
+    saveState();
+    render();
+  }
+  function backupJson(downloadFirst = true) {
+    const stamp = new Date().toISOString();
+    const snap = { ...state, meta: { ...state.meta, lastBackup: stamp } };
+    const raw = JSON.stringify(snap, null, 2);
+    const fname = `kutip-sandaran-${todayStr()}.json`;
+    let dlOk = false;
+    if (downloadFirst) {
+      dlOk = downloadBlob(raw, 'application/json;charset=utf-8', fname);
+      if (dlOk) markBackupDone(stamp);
+    }
+    openExportModal({
+      title: 'Sandaran JSON',
+      text: raw,
+      dlText: raw,
+      mime: 'application/json;charset=utf-8',
+      filename: fname,
+      warnMsg: downloadFirst && !dlOk ? 'Muat turun automatik disekat oleh pelayar. Sila salin teks JSON di bawah dan simpan.' : '',
+      info: downloadFirst && dlOk
+        ? 'Muat turun fail sandaran JSON telah dimulakan. Jika disekat dalam paparan pratonton, sila salin teks JSON di bawah untuk disimpan.'
+        : 'Salin teks JSON di bawah dan simpan di nota atau fail peribadi anda. Tekan "Tanda Sandaran Sudah Disimpan" selepas salin manual.',
+      showMarkBackup: !dlOk,
+      onOk: () => markBackupDone(stamp)
+    });
+  }
+  function processRestore(text) {
+    let parsed;
+    try { parsed = JSON.parse(text); } catch { toast('Format JSON tidak sah.'); return; }
+    if (!parsed || !Array.isArray(parsed.classes) || !Array.isArray(parsed.collections)) {
+      toast('Fail bukan sandaran Kutip yang sah.'); return;
+    }
+    const clean = normalizeState(parsed);
+    const nSt = clean.classes.reduce((a, c) => a + c.students.length, 0);
+    confirmBox('Pulih Sandaran?', `Data semasa akan diganti dengan ${clean.classes.length} kelas, ${nSt} murid, dan ${clean.collections.length} kutipan.`, 'Pulih Data', () => {
+      state = clean; ui.activeCol = null; ui.activeCls = clean.classes[0]?.id || null;
+      saveState(); render(); toast('Data berjaya dipulihkan!');
+    }, false);
+  }
+  function openPasteJsonModal() {
+    openModal(
+      `<h3>Pulih Melalui Teks JSON</h3>
+       <textarea id="json-in" style="min-height:170px;font-family:monospace;font-size:12px" placeholder='{"meta":...,"classes":[...],"collections":[...]}'></textarea>
+       <div class="row"><button class="btn btn-out grow" data-close>Batal</button><button class="btn btn-pri grow" id="json-ok">Semak &amp; Pulih</button></div>`,
+      r => $('#json-ok', r).addEventListener('click', () => { const t = $('#json-in', r).value.trim(); if (!t) return; closeModal(); processRestore(t); })
+    );
+  }
+
+  /* ===== PAPARAN SKRIN (UTAMA, KUTIPAN, KELAS, TETAPAN) ===== */
+  function renderNav() {
+    const items = [['home', 'Utama', IC.home], ['cols', 'Kutipan', IC.cols], ['classes', 'Kelas', IC.classes], ['settings', 'Tetapan', IC.settings]];
+    items.forEach(([k, lbl, ic]) => {
+      const b = $('#n-' + k);
+      b.innerHTML = `${ic}<span>${lbl}</span>`;
+      b.classList.toggle('on', ui.tab === k);
+    });
+    const activeK = ui.tab === 'cols' && ui.activeCol ? getCol(ui.activeCol) : null;
+    $('#hdr-sub').textContent = activeK ? (getClass(activeK.classId)?.name || 'Kutipan') : (state.meta.school || 'Penjejak Kutipan Guru Kelas');
+    $('#hdr-add').classList.toggle('hide', ui.tab === 'classes' || ui.tab === 'settings');
+  }
+  function colCardHtml(col) {
+    const cls = getClass(col.classId);
+    const st = calcCol(col);
+    const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+    return `<div class="card col" style="gap:8px">
+      <div class="row-sb" style="align-items:flex-start">
+        <div class="grow">
+          <div class="row wrap" style="gap:5px;margin-bottom:3px"><span class="badge b-pri">${esc(TYPES[col.type].l)}</span><span class="badge">${esc(cls?.name || 'Tiada kelas')}</span>${dueBadgeHtml(col, st)}</div>
+          <h3 style="word-break:break-word">${esc(col.title)}</h3>
+          ${col.dueDate ? `<div class="small muted">Tarikh akhir: ${esc(fmtDate(col.dueDate))}</div>` : ''}
+        </div>
+        <button class="btn btn-sm btn-out" data-act="wa-grp" data-id="${esc(col.id)}" aria-label="Salin peringatan WhatsApp kumpulan">${IC.wa} WA</button>
+      </div>
+      <div class="prog ${st.overdue ? 'bad' : pct < 100 && st.pending > 0 ? '' : ''}"><i style="width:${pct}%"></i></div>
+      <div class="row-sb small">
+        <span><strong>${st.done}/${st.total}</strong> selesai &bull; ${st.pending} belum${st.slipTidak ? ` &bull; ${st.slipTidak} tidak setuju` : ''}</span>
+        ${hasMoney(col.type) ? `<strong>${rm(st.collected)} / ${rm(st.target)}</strong>` : `<strong>${pct}%</strong>`}
+      </div>
+      <button class="btn btn-pri btn-sm btn-full" data-act="open-col" data-id="${esc(col.id)}">Buka Senarai Murid</button>
+    </div>`;
+  }
+  function renderHome() {
+    if (!state.classes.length && !state.collections.length) {
+      return `<div class="card empty">
+        <div class="logo" style="width:48px;height:48px;font-size:24px">K</div>
+        <h2>Selamat datang ke Kutip</h2>
+        <p class="muted" style="margin:0">Jejak slip balasan, bayaran wang dan barang murid dengan pantas dari telefon anda.</p>
+        <div class="col" style="width:100%;margin-top:6px">
+          <button class="btn btn-pri btn-full" data-act="new-class">+ Cipta Kelas Pertama</button>
+          <button class="btn btn-out btn-full" data-act="load-sample">Muat Data Contoh (Nama Rekaan)</button>
+        </div>
+      </div>`;
+    }
+    const cols = ui.homeCls === 'all' ? state.collections : state.collections.filter(k => k.classId === ui.homeCls);
+    let overdueCnt = 0, pendingTotal = 0, collected = 0, target = 0;
+    const enriched = cols.map(k => {
+      const s = calcCol(k);
+      if (s.overdue) overdueCnt++;
+      pendingTotal += s.pending;
+      collected += s.collected;
+      target += s.target;
+      return { k, s };
+    }).sort((a, b) => (b.s.overdue - a.s.overdue) || ((a.k.dueDate || '9999') < (b.k.dueDate || '9999') ? -1 : 1));
+    const mPct = target > 0 ? Math.min(100, Math.round((collected / target) * 100)) : 0;
+    const bkWarn = backupAlertInfo();
+    const bkHtml = bkWarn
+      ? `<div class="banner" style="border-radius:var(--r);border:1px solid var(--line);align-items:center;justify-content:space-between;flex-wrap:wrap" role="alert">
+           <div class="row grow" style="align-items:flex-start;min-width:185px">
+             <span>&#9888;&#65039;</span>
+             <div class="small"><strong>Peringatan Sandaran:</strong> ${esc(bkWarn.msg)} Sila buat sandaran JSON supaya data selamat.</div>
+           </div>
+           <button class="btn btn-sm btn-out" style="background:var(--card)" data-act="backup-json">Sandar</button>
+         </div>` : '';
+    const clsChips = state.classes.length > 1
+      ? `<div class="chips"><button class="chip ${ui.homeCls === 'all' ? 'on' : ''}" data-act="h-cls" data-id="all">Semua Kelas</button>${state.classes.map(c => `<button class="chip ${ui.homeCls === c.id ? 'on' : ''}" data-act="h-cls" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>` : '';
+    return `${bkHtml}${clsChips}
+      <div class="kpis">
+        <div class="kpi ${overdueCnt > 0 ? 'danger' : ''}">
+          <div class="kpi-l">Kutipan Lewat</div>
+          <div class="kpi-v">${overdueCnt}</div>
+          <div class="kpi-sub">${overdueCnt ? 'Perlu tindakan segera' : 'Tiada yang lewat'}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-l">Baki Belum Selesai</div>
+          <div class="kpi-v">${pendingTotal}</div>
+          <div class="kpi-sub">Rekod murid tertunggak</div>
+        </div>
+        <div class="kpi kpi-wide">
+          <div class="row-sb"><span class="kpi-l">Wang Dikutip / Sasaran</span><span class="badge ${mPct >= 100 && target > 0 ? 'b-ok' : 'b-pri'}">${mPct}%</span></div>
+          <div class="kpi-v" style="font-size:20px">${rm(collected)} <span class="muted" style="font-size:14px;font-weight:600">/ ${rm(target)}</span></div>
+          <div class="prog" style="margin-top:8px"><i style="width:${mPct}%"></i></div>
+          <div class="kpi-sub">Baki perlu dikutip: ${rm(Math.max(0, target - collected))}</div>
+        </div>
+      </div>
+      <div class="row-sb"><h2>Senarai Kutipan (${enriched.length})</h2><button class="btn btn-sm btn-out" data-act="new-col">+ Baru</button></div>
+      ${enriched.length ? enriched.map(x => colCardHtml(x.k)).join('') : '<div class="card empty">Belum ada kutipan untuk kelas ini.<button class="btn btn-pri btn-sm" data-act="new-col">+ Tambah Kutipan</button></div>'}`;
+  }
+  function renderColList() {
+    const cols = ui.colCls === 'all' ? state.collections : state.collections.filter(k => k.classId === ui.colCls);
+    const chips = `<div class="chips"><button class="chip ${ui.colCls === 'all' ? 'on' : ''}" data-act="k-cls" data-id="all">Semua (${state.collections.length})</button>${state.classes.map(c => `<button class="chip ${ui.colCls === c.id ? 'on' : ''}" data-act="k-cls" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>`;
+    return `<div class="row-sb"><h2>Kutipan</h2><button class="btn btn-pri btn-sm" data-act="new-col">+ Kutipan Baru</button></div>
+      ${state.classes.length ? chips : ''}
+      ${cols.length ? cols.map(colCardHtml).join('') : `<div class="card empty"><p style="margin:0">${state.classes.length ? 'Belum ada kutipan dicipta.' : 'Cipta kelas dahulu untuk mula menjejak kutipan.'}</p><button class="btn btn-pri btn-sm" data-act="${state.classes.length ? 'new-col' : 'new-class'}">${state.classes.length ? '+ Cipta Kutipan' : '+ Cipta Kelas'}</button></div>`}`;
+  }
+  function studentRowHtml(col, s, idx) {
+    const r = getRec(col, s.id);
+    const sCls = r.slip === 'setuju' ? 'st-ok' : r.slip === 'tidak' ? 'st-bad' : 'st-belum';
+    const sTxt = r.slip === 'setuju' ? '✓ Setuju' : r.slip === 'tidak' ? '✕ Tidak Setuju' : '○ Belum';
+    const pVal = paidOf(col, r);
+    const pCls = r.pay === 'penuh' ? 'st-ok' : r.pay === 'separa' ? 'st-warn' : 'st-belum';
+    const pTxt = r.pay === 'penuh' ? `✓ Penuh ${rm(col.amount)}` : r.pay === 'separa' ? `◐ Separa ${rm(pVal)}` : '○ Belum Bayar';
+    const bCls = r.done ? 'st-ok' : 'st-belum';
+    const bTxt = r.done ? '✓ Sudah' : '○ Belum';
+    const waBtn = `<button class="btn btn-ic btn-out" data-act="wa-one" data-sid="${esc(s.id)}" aria-label="Salin mesej penjaga ${esc(s.name)}">${IC.wa}</button>`;
+    const meta = [];
+    if (s.guardian) meta.push(esc(s.guardian));
+    if (hasSlip(col.type) && r.slip === 'tidak') {
+      meta.push(`<button class="badge b-bad" data-act="edit-reason" data-sid="${esc(s.id)}">Sebab: ${esc(r.reason || 'tambah sebab')}</button>`);
+    }
+    if (hasMoney(col.type) && r.pay === 'separa') {
+      meta.push(`<button class="badge b-warn" data-act="edit-pay" data-sid="${esc(s.id)}">Ubah RM (baki ${rm(Math.max(0, col.amount - pVal))})</button>`);
+    }
+    const btns = col.type === 'slip_wang'
+      ? `<div class="s-acts">
+           <button class="st-btn ${sCls}" data-act="tap-slip" data-sid="${esc(s.id)}">Slip: ${sTxt}</button>
+           <button class="st-btn ${pCls}" data-act="tap-pay" data-sid="${esc(s.id)}" ${r.slip === 'tidak' ? 'title="Dikecualikan kerana tidak setuju"' : ''}>${r.slip === 'tidak' && pVal === 0 ? 'Dikecualikan' : pTxt}</button>
+         </div>`
+      : col.type === 'slip'
+        ? `<button class="st-btn st-compact ${sCls}" data-act="tap-slip" data-sid="${esc(s.id)}">${sTxt}</button>`
+        : col.type === 'wang'
+          ? `<button class="st-btn st-compact ${pCls}" data-act="tap-pay" data-sid="${esc(s.id)}">${pTxt}</button>`
+          : `<button class="st-btn st-compact ${bCls}" data-act="tap-item" data-sid="${esc(s.id)}">${bTxt}</button>`;
+    return `<div class="s-item">
+      <div class="s-top">
+        <div class="row grow" style="align-items:flex-start">
+          <span class="s-num">${idx + 1}.</span>
+          <div class="grow">
+            <div class="s-name">${esc(s.name)}</div>
+            ${meta.length ? `<div class="s-meta row wrap" style="gap:4px">${meta.join('')}</div>` : ''}
+          </div>
+        </div>
+        ${col.type === 'slip_wang' ? waBtn : `<div class="row" style="flex-shrink:0">${waBtn}</div>`}
+      </div>
+      ${col.type === 'slip_wang' ? btns : `<div class="row-sb">${isDone(col, r) ? '<span class="badge b-ok">Selesai</span>' : '<span class="badge b-warn">Belum selesai</span>'}${btns}</div>`}
+    </div>`;
+  }
+  function renderDetailDynamic() {
+    const col = getCol(ui.activeCol);
+    if (!col) return;
+    const cls = getClass(col.classId);
+    const st = calcCol(col);
+    const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+    const sumEl = $('#col-summary');
+    if (sumEl) {
+      sumEl.innerHTML = `
+        <div class="row wrap" style="gap:5px"><span class="badge b-pri">${esc(TYPES[col.type].full)}</span>${dueBadgeHtml(col, st)}<span class="badge">${esc(cls?.name || '-')}</span></div>
+        <h2 style="word-break:break-word">${esc(col.title)}</h2>
+        ${col.itemNote ? `<div class="small muted">${esc(col.itemNote)}</div>` : ''}
+        <div class="prog ${st.overdue ? 'bad' : ''}"><i style="width:${pct}%"></i></div>
+        <div class="row-sb small wrap">
+          <span><strong>${st.done}/${st.total}</strong> selesai &bull; <strong>${st.pending}</strong> belum</span>
+          ${hasMoney(col.type) ? `<span>Dikutip: <strong>${rm(st.collected)}</strong> / ${rm(st.target)}</span>` : `<span>${pct}%</span>`}
+        </div>
+        <div class="row wrap" style="gap:5px">
+          ${hasSlip(col.type) ? `<span class="badge b-ok">Setuju: ${st.slipSetuju}</span><span class="badge b-bad">Tidak: ${st.slipTidak}</span><span class="badge">Belum slip: ${st.slipBelum}</span>` : ''}
+          ${hasMoney(col.type) ? `<span class="badge b-ok">Penuh: ${st.payPenuh}</span><span class="badge b-warn">Separa: ${st.paySepara}</span><span class="badge">Baki: ${rm(st.balance)}</span>` : ''}
+        </div>`;
+    }
+    const listEl = $('#student-list');
+    if (listEl) {
+      const sts = cls ? cls.students : [];
+      const q = ui.search.trim().toLowerCase();
+      const filtered = sts.map((s, idx) => ({ s, idx })).filter(({ s }) => {
+        if (q && !s.name.toLowerCase().includes(q) && !(s.guardian || '').toLowerCase().includes(q)) return false;
+        const r = getRec(col, s.id);
+        if (ui.filter === 'pending') return !isDone(col, r);
+        if (ui.filter === 'done') return isDone(col, r);
+        if (ui.filter === 'tidak') return r.slip === 'tidak';
+        if (ui.filter === 'separa') return r.pay === 'separa';
+        return true;
+      });
+      listEl.innerHTML = filtered.length
+        ? filtered.map(x => studentRowHtml(col, x.s, x.idx)).join('')
+        : `<div class="card empty">${sts.length ? 'Tiada murid sepadan dengan carian/tapisan.' : 'Kelas ini belum ada murid. Pergi ke tab Kelas untuk tampal senarai nama.'}</div>`;
+    }
+    document.querySelectorAll('[data-flt]').forEach(b => b.classList.toggle('on', b.dataset.flt === ui.filter));
+  }
+  function renderColDetail(col) {
+    return `<button class="btn btn-sm btn-out" style="align-self:flex-start" data-act="back-cols">&larr; Semua Kutipan</button>
+      <div class="card col" id="col-summary" style="gap:7px"></div>
+      <div class="act-grid">
+        <button class="act-btn" data-act="wa-grp" data-id="${esc(col.id)}">${IC.wa}<span>WA Kump.</span></button>
+        <button class="act-btn" data-act="print" data-id="${esc(col.id)}">${IC.print}<span>Cetak</span></button>
+        <button class="act-btn" data-act="csv" data-id="${esc(col.id)}">${IC.csv}<span>CSV</span></button>
+        <button class="act-btn" data-act="edit-col" data-id="${esc(col.id)}">${IC.edit}<span>Ubah</span></button>
+      </div>
+      <input id="search-in" type="search" value="${esc(ui.search)}" placeholder="Cari nama murid atau penjaga..." aria-label="Cari murid">
+      <div class="chips">
+        <button class="chip ${ui.filter === 'all' ? 'on' : ''}" data-flt="all">Semua</button>
+        <button class="chip ${ui.filter === 'pending' ? 'on' : ''}" data-flt="pending">Belum Selesai</button>
+        <button class="chip ${ui.filter === 'done' ? 'on' : ''}" data-flt="done">Selesai</button>
+        ${hasSlip(col.type) ? `<button class="chip ${ui.filter === 'tidak' ? 'on' : ''}" data-flt="tidak">Tidak Setuju</button>` : ''}
+        ${hasMoney(col.type) ? `<button class="chip ${ui.filter === 'separa' ? 'on' : ''}" data-flt="separa">Separa</button>` : ''}
+      </div>
+      <div class="small muted">Tip: satu ketikan pada butang status untuk tukar terus.</div>
+      <div class="col" id="student-list"></div>`;
+  }
+  function renderClasses() {
+    if (!state.classes.length) {
+      return `<div class="row-sb"><h2>Kelas &amp; Murid</h2><button class="btn btn-pri btn-sm" data-act="new-class">+ Kelas</button></div>
+        <div class="card empty"><p style="margin:0">Belum ada kelas. Cipta kelas pertama dan tampal senarai nama murid sekali gus.</p><button class="btn btn-pri" data-act="new-class">+ Cipta Kelas Pertama</button></div>`;
+    }
+    if (!getClass(ui.activeCls)) ui.activeCls = state.classes[0].id;
+    const cls = getClass(ui.activeCls);
+    return `<div class="row-sb"><h2>Kelas &amp; Murid</h2><button class="btn btn-pri btn-sm" data-act="new-class">+ Kelas Baru</button></div>
+      <div class="chips">${state.classes.map(c => `<button class="chip ${c.id === cls.id ? 'on' : ''}" data-act="sel-cls" data-id="${esc(c.id)}">${esc(c.name)} (${c.students.length})</button>`).join('')}</div>
+      <div class="card col">
+        <div class="row-sb">
+          <div class="grow"><h3>${esc(cls.name)}</h3><div class="small muted">${cls.students.length} murid berdaftar</div></div>
+          <div class="row">
+            <button class="btn btn-ic btn-out" data-act="edit-class" data-id="${esc(cls.id)}" aria-label="Ubah nama kelas">${IC.edit}</button>
+            <button class="btn btn-ic btn-bad" data-act="del-class" data-id="${esc(cls.id)}" aria-label="Padam kelas">${IC.del}</button>
+          </div>
+        </div>
+        <div class="g2">
+          <button class="btn btn-pri btn-sm" data-act="paste-names" data-id="${esc(cls.id)}">Tampal Senarai</button>
+          <button class="btn btn-out btn-sm" data-act="add-st" data-id="${esc(cls.id)}">+ Seorang Murid</button>
+        </div>
+      </div>
+      <div class="col">
+        ${cls.students.length ? cls.students.map((s, i) => `
+          <div class="s-item" style="padding:9px 11px">
+            <div class="row-sb">
+              <div class="row grow" style="align-items:flex-start"><span class="s-num">${i + 1}.</span><div class="grow"><div class="s-name">${esc(s.name)}</div>${s.guardian ? `<div class="s-meta">Penjaga: ${esc(s.guardian)}</div>` : ''}</div></div>
+              <div class="row" style="flex-shrink:0">
+                <button class="btn btn-ic btn-out" data-act="edit-st" data-sid="${esc(s.id)}" aria-label="Ubah murid">${IC.edit}</button>
+                <button class="btn btn-ic btn-bad" data-act="del-st" data-sid="${esc(s.id)}" aria-label="Padam murid">${IC.del}</button>
+              </div>
+            </div>
+          </div>`).join('') : '<div class="card empty">Belum ada murid. Tekan "Tampal Senarai" untuk masukkan nama sekaligus.</div>'}
+      </div>`;
+  }
+  function renderSettings() {
+    const nSt = state.classes.reduce((a, c) => a + c.students.length, 0);
+    return `<h2>Tetapan &amp; Sandaran</h2>
+      <div class="card col">
+        <h3>Profil Guru (pilihan)</h3>
+        <div class="fg"><label class="lbl" for="set-tch">Nama Guru (untuk tandatangan WA &amp; cetakan)</label><input id="set-tch" maxlength="80" value="${esc(state.meta.teacher)}" placeholder="Contoh: Cikgu Aminah"></div>
+        <div class="fg"><label class="lbl" for="set-sch">Nama Sekolah (untuk laporan cetak)</label><input id="set-sch" maxlength="100" value="${esc(state.meta.school)}" placeholder="Contoh: SK Taman Sejahtera"></div>
+        <button class="btn btn-pri btn-sm" id="save-meta" style="align-self:flex-start">Simpan Profil</button>
+      </div>
+      <div class="card col">
+        <h3>Sandaran &amp; Pulih JSON</h3>
+        <div class="small muted">Data semasa: <strong>${state.classes.length}</strong> kelas, <strong>${nSt}</strong> murid, <strong>${state.collections.length}</strong> kutipan.</div>
+        <div class="small muted">Sandaran terakhir: <strong>${state.meta.lastBackup ? esc(fmtIsoDate(state.meta.lastBackup)) : 'Belum pernah'}</strong></div>
+        <div class="g2">
+          <button class="btn btn-pri btn-sm" data-act="backup-json">Muat Turun JSON</button>
+          <button class="btn btn-out btn-sm" data-act="backup-text">Papar / Salin JSON</button>
+        </div>
+        <div class="g2">
+          <button class="btn btn-out btn-sm" data-act="restore-file">Pilih Fail JSON</button>
+          <button class="btn btn-out btn-sm" data-act="restore-paste">Tampal JSON</button>
+        </div>
+        <input type="file" id="json-file" class="sr-file" accept=".json,application/json">
+      </div>
+      <div class="card col">
+        <h3>Data Contoh &amp; Set Semula</h3>
+        <p class="small muted" style="margin:0">Data contoh mengandungi nama rekaan semata-mata untuk mencuba semua fungsi aplikasi.</p>
+        <div class="g2">
+          <button class="btn btn-ok btn-sm" data-act="load-sample">Muat Data Contoh</button>
+          <button class="btn btn-bad btn-sm" data-act="wipe-all">Padam Semua Data</button>
+        </div>
+      </div>`;
+  }
+  function render() {
+    renderNav();
+    const view = $('#view');
+    if (ui.tab === 'home') view.innerHTML = renderHome();
+    else if (ui.tab === 'cols') {
+      const col = ui.activeCol ? getCol(ui.activeCol) : null;
+      if (col) {
+        view.innerHTML = renderColDetail(col);
+        renderDetailDynamic();
+        const sIn = $('#search-in');
+        sIn.addEventListener('input', e => { ui.search = e.target.value; renderDetailDynamic(); });
+      } else {
+        ui.activeCol = null;
+        view.innerHTML = renderColList();
+      }
+    } else if (ui.tab === 'classes') view.innerHTML = renderClasses();
+    else if (ui.tab === 'settings') {
+      view.innerHTML = renderSettings();
+      $('#save-meta').addEventListener('click', () => {
+        state.meta.teacher = $('#set-tch').value.trim();
+        state.meta.school = $('#set-sch').value.trim();
+        saveState(); renderNav(); toast('Profil guru disimpan.');
+      });
+      $('#json-file').addEventListener('change', e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => processRestore(String(rd.result || ''));
+        rd.onerror = () => toast('Gagal membaca fail JSON.');
+        rd.readAsText(f);
+        e.target.value = '';
+      });
+    }
+  }
+
+  /* ===== PENGENDALI TINDAKAN (EVENT DELEGATION) ===== */
+  document.addEventListener('click', e => {
+    const navBtn = e.target.closest('[data-nav]');
+    if (navBtn) { ui.tab = navBtn.dataset.nav; if (ui.tab !== 'cols') ui.activeCol = null; render(); window.scrollTo(0, 0); return; }
+
+    const flt = e.target.closest('[data-flt]');
+    if (flt) { ui.filter = flt.dataset.flt; renderDetailDynamic(); return; }
+
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.dataset.act, id = el.dataset.id, sid = el.dataset.sid;
+    const col = getCol(ui.activeCol);
+    const cls = getClass(ui.activeCls);
+
+    if (act === 'quick-new' || act === 'new-col') return openColModal();
+    if (act === 'new-class') return openClassModal();
+    if (act === 'h-cls') { ui.homeCls = id; render(); return; }
+    if (act === 'k-cls') { ui.colCls = id; render(); return; }
+    if (act === 'sel-cls') { ui.activeCls = id; render(); return; }
+    if (act === 'open-col') { ui.tab = 'cols'; ui.activeCol = id; ui.search = ''; ui.filter = 'all'; render(); window.scrollTo(0, 0); return; }
+    if (act === 'back-cols') { ui.activeCol = null; render(); return; }
+    if (act === 'edit-col') { const k = getCol(id); if (k) openColModal(k); return; }
+    if (act === 'wa-grp') { const k = getCol(id); if (k) openWaModal(k); return; }
+    if (act === 'print') { const k = getCol(id); if (k) printReport(k); return; }
+    if (act === 'csv') { const k = getCol(id); if (k) exportCsv(k); return; }
+    if (act === 'edit-class') { const c = getClass(id); if (c) openClassModal(c); return; }
+    if (act === 'paste-names') { const c = getClass(id); if (c) openPasteModal(c); return; }
+    if (act === 'add-st') { const c = getClass(id); if (c) openStudentModal(c); return; }
+    if (act === 'del-class') {
+      const c = getClass(id); if (!c) return;
+      confirmBox('Padam Kelas?', `Padam kelas "${c.name}" bersama semua murid dan kutipan kelas ini?`, 'Padam', () => {
+        state.classes = state.classes.filter(x => x.id !== c.id);
+        state.collections = state.collections.filter(k => k.classId !== c.id);
+        ui.activeCls = state.classes[0]?.id || null;
+        if (ui.homeCls === c.id) ui.homeCls = 'all';
+        if (ui.colCls === c.id) ui.colCls = 'all';
+        saveState(); render(); toast('Kelas dipadam.');
+      });
+      return;
+    }
+    if (act === 'edit-st' && cls) { const s = cls.students.find(x => x.id === sid); if (s) openStudentModal(cls, s); return; }
+    if (act === 'del-st' && cls) {
+      const s = cls.students.find(x => x.id === sid); if (!s) return;
+      confirmBox('Buang Murid?', `Buang "${s.name}" daripada ${cls.name}?`, 'Buang', () => {
+        cls.students = cls.students.filter(x => x.id !== sid);
+        saveState(); render(); toast('Murid dibuang.');
+      });
+      return;
+    }
+    // Tindakan satu ketikan dalam senarai murid
+    if (col && sid) {
+      const kc = getClass(col.classId);
+      const st = kc?.students.find(x => x.id === sid);
+      if (!st) return;
+      const r = getRec(col, sid);
+      if (act === 'wa-one') return openWaModal(col, st);
+      if (act === 'edit-reason') return openReasonModal(col, st);
+      if (act === 'edit-pay') return openPartialModal(col, st);
+      if (act === 'tap-slip') {
+        const next = r.slip === 'belum' ? 'setuju' : r.slip === 'setuju' ? 'tidak' : 'belum';
+        setRec(col, sid, next === 'tidak' ? { slip: 'tidak' } : { slip: next, reason: '' });
+        renderDetailDynamic();
+        if (next === 'tidak') openReasonModal(col, st);
+        return;
+      }
+      if (act === 'tap-pay') {
+        if (r.pay === 'belum') { setRec(col, sid, { pay: 'penuh', paid: col.amount }); renderDetailDynamic(); }
+        else if (r.pay === 'penuh') { setRec(col, sid, { pay: 'separa', paid: r.paid > 0 && r.paid < col.amount ? r.paid : 0 }); renderDetailDynamic(); openPartialModal(col, st); }
+        else { setRec(col, sid, { pay: 'belum', paid: 0 }); renderDetailDynamic(); }
+        return;
+      }
+      if (act === 'tap-item') { setRec(col, sid, { done: !r.done }); renderDetailDynamic(); return; }
+    }
+    if (act === 'backup-json') return backupJson(true);
+    if (act === 'backup-text') return backupJson(false);
+    if (act === 'restore-file') { $('#json-file')?.click(); return; }
+    if (act === 'restore-paste') return openPasteJsonModal();
+    if (act === 'load-sample') {
+      const apply = () => { state = buildSampleData(); ui.activeCls = state.classes[0].id; ui.homeCls = 'all'; ui.colCls = 'all'; ui.activeCol = null; ui.tab = 'home'; saveState(); render(); toast('Data contoh (nama rekaan) dimuatkan.'); };
+      if (state.classes.length || state.collections.length) confirmBox('Muat Data Contoh?', 'Data sedia ada akan diganti dengan data contoh rekaan.', 'Ganti Data', apply, false);
+      else apply();
+      return;
+    }
+    if (act === 'wipe-all') {
+      confirmBox('Padam Semua Data?', 'Semua kelas, murid, dan rekod kutipan akan dipadam secara kekal.', 'Padam Semua', () => {
+        state = emptyState(); ui.activeCol = null; ui.activeCls = null; ui.homeCls = 'all'; ui.colCls = 'all';
+        saveState(); render(); toast('Semua data telah dipadam.');
+      });
+    }
+  });
+
+  // Tutup modal atau paparan laporan dengan kekunci Escape
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!$('#modal-root').classList.contains('hide')) closeModal();
+    else if ($('#print-area').classList.contains('show')) closeReport();
+  });
+
+  /* ===== MULA APLIKASI ===== */
+  probeStorage();
+  loadState();
+  render();
+})();
+</script>
+</body>
+</html>
