@@ -5,137 +5,114 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kutip — Penjejak Kutipan Guru Kelas</title>
 <style>
-/* Token reka bentuk & tema terang/gelap automatik */
+/* Kutip: buku daftar guru kelas. Helaian bergaris, pen biru untuk tanda, pen merah untuk lewat. */
 :root{
-  --bg:#f2f5f4;--card:#ffffff;--ink:#12211f;--muted:#526663;--line:#d8e2e0;
-  --pri:#0f766e;--pri-d:#0b5d56;--pri-s:#e0f2ef;
-  --ok-bg:#d1fae5;--ok-tx:#065f46;
-  --warn-bg:#fef3c7;--warn-tx:#92400e;
-  --bad-bg:#ffe4e6;--bad-tx:#9f1239;
-  --neu-bg:#edf2f1;--neu-tx:#415350;
-  --shadow:0 1px 3px rgba(15,35,32,.08),0 1px 2px rgba(15,35,32,.05);
-  --r:12px;--nav-h:62px;--hdr-h:56px;
+  --desk:#e6e9ee;--paper:#fdfdfc;--ink:#171b26;--muted:#545c6d;--rule:#cfd8e6;--rule-s:#9aa8bf;
+  --pen:#2340b8;--pen-on:#ffffff;--pen-wash:#e9edfb;--red:#b4232c;--red-wash:#fbeaea;
+  --amber:#7a4b00;--amber-wash:#fff1d1;--nav-h:60px;--sel:#cdd6fb;
 }
-@media(prefers-color-scheme:dark){
-  :root{
-    --bg:#0e1615;--card:#162220;--ink:#e7f0ee;--muted:#93aba7;--line:#263835;
-    --pri:#2dd4bf;--pri-d:#14b8a6;--pri-s:#143330;
-    --ok-bg:#103a2d;--ok-tx:#6ee7b7;
-    --warn-bg:#3b2d10;--warn-tx:#fcd34d;
-    --bad-bg:#421821;--bad-tx:#fda4af;
-    --neu-bg:#22312f;--neu-tx:#c2d4d1;
-    --shadow:0 1px 4px rgba(0,0,0,.35);
-  }
-}
+@media(prefers-color-scheme:dark){:root{
+  --desk:#0c0f16;--paper:#141925;--ink:#e9ecf4;--muted:#a2abbe;--rule:#28324a;--rule-s:#46536f;
+  --pen:#9db0ff;--pen-on:#0c1130;--pen-wash:#1e2747;--red:#ff9a9f;--red-wash:#3a1d24;
+  --amber:#ffce73;--amber-wash:#35290f;--sel:#33418a;
+}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.4;overflow-x:hidden}
+html,body{margin:0;padding:0;background:var(--desk);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+::selection{background:var(--sel)}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:none;background:none;padding:0}
-input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-s)}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--rule-s);border-radius:6px;background:var(--paper);caret-color:var(--pen)}
 textarea{resize:vertical;min-height:110px}
-/* Susun atur mudah alih dahulu (360px+) */
-.app{max-width:600px;margin:0 auto;min-height:100vh;padding-bottom:calc(var(--nav-h) + 20px)}
-.banner{background:var(--warn-bg);color:var(--warn-tx);padding:10px 14px;font-size:13px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:flex-start}
-.hdr{position:sticky;top:0;z-index:20;height:var(--hdr-h);background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:8px}
-.brand{display:flex;align-items:center;gap:8px;min-width:0}
-.logo{width:32px;height:32px;border-radius:9px;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex-shrink:0}
-@media(prefers-color-scheme:dark){.logo{color:#082623}}
-.brand-txt{min-width:0}
-.brand-t{font-weight:800;font-size:17px;line-height:1.1;letter-spacing:-.02em}
-.brand-s{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.main{padding:12px;display:flex;flex-direction:column;gap:12px}
-/* Komponen kad & butang */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px;box-shadow:var(--shadow)}
+.app{max-width:600px;margin:0 auto;min-height:100vh;background:var(--paper);padding-bottom:calc(var(--nav-h) + 84px)}
+.hdr{position:sticky;top:0;z-index:20;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:var(--paper);border-bottom:2px solid var(--ink)}
+.brand-t{font-weight:800;font-size:22px;letter-spacing:-.03em;line-height:1}
+.brand-s{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand{min-width:0}
+.main{display:flex;flex-direction:column}
+.pad{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:8px 14px;border-radius:6px;border:1px solid var(--rule-s);font-weight:650;font-size:15px;transition:background .15s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn:hover{background:var(--pen-wash)}
+.btn-pri,.btn-pri:hover{background:var(--pen);border-color:var(--pen);color:var(--pen-on)}
+.btn-bad{color:var(--red);border-color:var(--red)}
+.btn-ok{color:var(--pen);border-color:var(--pen)}
+.btn-sm{min-height:44px;font-size:14px;padding:6px 12px}
+.btn-full{width:100%}
+.link{color:var(--pen);font-weight:700;min-height:44px;display:inline-flex;align-items:center;gap:6px;text-decoration:underline;text-underline-offset:3px}
+.tools{display:flex;gap:18px;flex-wrap:wrap}
+.chips{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--rule-s);padding:0 8px;flex-shrink:0}
+.chips::-webkit-scrollbar{display:none}
+.chip{min-height:44px;padding:0 10px;white-space:nowrap;font-size:14.5px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;flex-shrink:0}
+.chip.on{color:var(--ink);border-bottom-color:var(--pen)}
+.note{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 16px;background:var(--amber-wash);color:var(--amber);font-size:13.5px}
+.note .link{color:inherit}
+.summary{padding:14px 16px 12px;font-size:15px;border-bottom:1px solid var(--rule-s)}
+.summary strong{font-size:17px}
+.entry{display:grid;grid-template-columns:1fr 76px;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 16px;min-height:76px;border-bottom:1px solid var(--rule)}
+.entry:hover{background:var(--pen-wash)}
+.entry-t{font-weight:700;font-size:16.5px;line-height:1.25;overflow-wrap:anywhere;display:block}
+.entry-m{display:block;font-size:13.5px;color:var(--muted);margin-top:3px}
+.late{color:var(--red);font-weight:700}
+.left{text-align:right}
+.left b{display:block;font-size:30px;line-height:1;letter-spacing:-.03em}
+.left span{font-size:12.5px;color:var(--muted)}
+.left.clear b{color:var(--pen)}
+.sheet-head{padding:4px 16px 8px}
+.sheet-head h2{font-size:21px;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}
+.search{padding:6px 16px}
+.grid-row{display:grid;grid-template-columns:34px minmax(0,1fr) repeat(var(--n),62px);align-items:stretch;border-bottom:1px solid var(--rule)}
+.grid-head{position:sticky;top:57px;z-index:10;background:var(--paper);border-bottom:2px solid var(--ink);font-size:13px;font-weight:700}
+.grid-head>*{padding:7px 4px}
+.grid-head>*:nth-child(n+3){text-align:center;border-left:1px solid var(--rule)}
+.no{font-size:12.5px;color:var(--muted);text-align:right;padding:16px 7px 0 0;border-right:2px solid var(--red-wash)}
+.who{text-align:left;padding:8px 6px 8px 10px;min-height:56px;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.who b{font-weight:600;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.who small{font-size:12.5px;color:var(--muted)}
+.cell{border-left:1px solid var(--rule);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.cell i{width:28px;height:28px;border:1.5px solid var(--rule-s);border-radius:4px;display:grid;place-items:center}
+.cell.ok{color:var(--pen)}.cell.ok i{background:var(--pen);border-color:var(--pen);color:var(--pen-on)}
+.cell.no-go{color:var(--red)}.cell.no-go i{border-color:var(--red);background:var(--red-wash)}
+.cell.part{color:var(--amber)}.cell.part i{border-color:var(--amber);background:var(--amber-wash)}
+.cell:hover{background:var(--pen-wash)}
+.totals{padding:7px 16px;font-size:14px;border-bottom:1px solid var(--rule-s)}
+.dock{position:fixed;bottom:var(--nav-h);left:50%;transform:translateX(-50%);width:100%;max-width:600px;padding:10px 16px;background:var(--paper);border-top:1px solid var(--rule-s);z-index:22}
+.line{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:54px;padding:8px 16px;border-bottom:1px solid var(--rule)}
+.line .n{width:24px;text-align:right;color:var(--muted);font-size:13px}
+.line .grow small{display:block;color:var(--muted);font-size:13px}
+.sec{padding:16px;border-bottom:1px solid var(--rule-s);display:flex;flex-direction:column;gap:10px}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:600px;height:var(--nav-h);display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);border-top:2px solid var(--ink);z-index:25}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:650;color:var(--muted)}
+.nav button.on{color:var(--pen);background:var(--pen-wash)}
+h2{font-size:18px;margin:0;font-weight:800}
+h3{font-size:16px;margin:0;font-weight:750}
+p{margin:0}
 .row{display:flex;align-items:center;gap:8px;min-width:0}
 .row-sb{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-.wrap{flex-wrap:wrap}
-.col{display:flex;flex-direction:column;gap:8px}
-.grow{flex:1;min-width:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 13px;border-radius:10px;font-weight:600;font-size:14px;background:var(--neu-bg);color:var(--ink);border:1px solid transparent;transition:transform .08s,opacity .15s;white-space:nowrap}
-.btn:active{transform:scale(.97)}
-.btn-pri{background:var(--pri);color:#fff}
-@media(prefers-color-scheme:dark){.btn-pri{color:#06211e}}
-.btn-pri:hover{background:var(--pri-d)}
-.btn-bad{background:var(--bad-bg);color:var(--bad-tx)}
-.btn-ok{background:var(--ok-bg);color:var(--ok-tx)}
-.btn-out{background:transparent;border:1px solid var(--line);color:var(--ink)}
-.btn-sm{min-height:36px;padding:5px 10px;font-size:12.5px;border-radius:8px}
-.btn-ic{width:38px;min-width:38px;min-height:38px;padding:0;border-radius:9px}
-.btn-full{width:100%}
-/* Lencana & bar kemajuan */
-.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--neu-bg);color:var(--neu-tx);white-space:nowrap}
-.b-ok{background:var(--ok-bg);color:var(--ok-tx)}
-.b-warn{background:var(--warn-bg);color:var(--warn-tx)}
-.b-bad{background:var(--bad-bg);color:var(--bad-tx)}
-.b-pri{background:var(--pri-s);color:var(--pri)}
-.prog{height:8px;background:var(--neu-bg);border-radius:999px;overflow:hidden}
-.prog>i{display:block;height:100%;background:var(--pri);border-radius:999px;transition:width .25s}
-.prog.warn>i{background:#d97706}
-.prog.bad>i{background:#e11d48}
-/* Grid KPI */
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;box-shadow:var(--shadow)}
-.kpi-wide{grid-column:1 / -1}
-.kpi-l{font-size:12px;color:var(--muted);font-weight:600}
-.kpi-v{font-size:22px;font-weight:800;margin-top:2px;line-height:1.15;letter-spacing:-.02em}
-.kpi-sub{font-size:12px;color:var(--muted);margin-top:3px}
-.kpi.danger{border-color:#fda4af}
-.kpi.danger .kpi-v{color:var(--bad-tx)}
-/* Penapis & tab pil */
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{min-height:36px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap;flex-shrink:0}
-.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
-@media(prefers-color-scheme:dark){.chip.on{color:#06211e}}
-/* Baris murid */
-.s-item{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 11px;display:flex;flex-direction:column;gap:7px}
-.s-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
-.s-num{font-size:12px;color:var(--muted);font-weight:700;min-width:22px;padding-top:2px}
-.s-name{font-weight:700;font-size:14.5px;word-break:break-word;line-height:1.25}
-.s-meta{font-size:12px;color:var(--muted);margin-top:2px;word-break:break-word}
-.s-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.st-btn{min-height:40px;padding:6px 11px;border-radius:9px;font-size:13px;font-weight:700;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:1;min-width:108px}
-.st-btn:active{transform:scale(.97)}
-.st-compact{flex:none;min-width:88px}
-.st-belum{background:var(--neu-bg);color:var(--neu-tx);border-color:var(--line)}
-.st-ok{background:var(--ok-bg);color:var(--ok-tx)}
-.st-warn{background:var(--warn-bg);color:var(--warn-tx)}
-.st-bad{background:var(--bad-bg);color:var(--bad-tx)}
-/* Grid tindakan 4 butang dalam perincian kutipan */
-.act-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.act-btn{min-height:44px;border-radius:10px;background:var(--neu-bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:700;padding:5px 2px}
-.act-btn:active{transform:scale(.96)}
-/* Navigasi bawah */
-.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:600px;height:var(--nav-h);background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:25;padding-bottom:env(safe-area-inset-bottom)}
-.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--muted);min-height:var(--nav-h)}
-.nav button.on{color:var(--pri)}
-/* Teks & utiliti */
-h2{font-size:16px;margin:0;font-weight:800;letter-spacing:-.01em}
-h3{font-size:14.5px;margin:0;font-weight:700}
-.muted{color:var(--muted);font-size:13px}
-.small{font-size:12px}
-.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.empty{text-align:center;padding:24px 16px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:10px}
-.lbl{display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;color:var(--muted)}
+.wrap{flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:8px}.grow{flex:1;min-width:0}
+.muted{color:var(--muted);font-size:14px}.small{font-size:13px}
+.lbl{display:block;font-size:13.5px;font-weight:700;margin-bottom:4px}
 .fg{display:flex;flex-direction:column}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.hr{height:1px;background:var(--line);margin:4px 0}
 .preset-row{display:flex;flex-wrap:wrap;gap:6px}
+.preset-row .chip,.modal .row>.chip{border:1px solid var(--rule-s);border-radius:6px}
+.modal .row>.chip.on,.preset-row .chip.on{background:var(--pen-wash);border-color:var(--pen)}
+.banner{background:var(--amber-wash);color:var(--amber);padding:10px 16px;font-size:13.5px;display:flex;gap:8px}
+.empty{padding:28px 16px;color:var(--muted);display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .hide{display:none!important}
-.sr-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
-/* Modal & notifikasi toast */
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.sr-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.modal-bg{position:fixed;inset:0;background:rgba(10,14,30,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 @media(min-width:520px){.modal-bg{align-items:center;padding:16px}}
-.modal{background:var(--card);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -4px 24px rgba(0,0,0,.2)}
-@media(min-width:520px){.modal{border-radius:16px}}
-.toast{position:fixed;bottom:calc(var(--nav-h) + 14px);left:50%;transform:translateX(-50%);background:#12211f;color:#fff;padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:600;z-index:70;box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:92vw;text-align:center}
-@media(prefers-color-scheme:dark){.toast{background:#e7f0ee;color:#0e1615}}
+.modal{background:var(--paper);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:12px 12px 0 0;padding:18px 16px;display:flex;flex-direction:column;gap:12px}
+@media(min-width:520px){.modal{border-radius:12px}}
+.toast{position:fixed;bottom:calc(var(--nav-h) + 80px);left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600;z-index:70}
+.toast button{font-weight:800;text-decoration:underline;min-height:32px}
 /* Paparan laporan skrin penuh & cetak */
 #print-area{display:none}
-#print-area.show{display:block;position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;padding:0 12px 24px}
-.rpt-bar{position:sticky;top:0;z-index:2;max-width:740px;margin:0 auto 10px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
-.rpt-paper{max-width:740px;margin:0 auto;background:#fff;color:#111;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+#print-area.show{display:block;position:fixed;inset:0;z-index:40;background:var(--desk);overflow-y:auto;padding:0 12px 24px}
+.rpt-bar{position:sticky;top:0;z-index:2;max-width:740px;margin:0 auto 10px;padding:10px 0;background:var(--desk);border-bottom:1px solid var(--rule-s);display:flex;flex-direction:column;gap:8px}
+.rpt-paper{max-width:740px;margin:0 auto;background:#fff;color:#111;border:1px solid var(--rule-s);border-radius:12px;padding:14px;box-shadow:none}
 .rpt-sch{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#333;margin-bottom:2px}
 .rpt-paper h1{font-size:17px;margin:0 0 4px;line-height:1.25}
 .rpt-meta{font-size:12px;color:#333;line-height:1.45}
@@ -152,7 +129,7 @@ body.rpt-open{overflow:hidden}
 @media print{
   @page{margin:12mm}
   body{background:#fff!important;color:#000!important;font-size:12px;overflow:visible!important}
-  .app,.modal-bg,.toast,.rpt-bar{display:none!important}
+  .app,.nav,.dock,.modal-bg,.toast,.rpt-bar{display:none!important}
   #print-area{display:block!important;position:static!important;inset:auto!important;background:#fff!important;padding:0!important;overflow:visible!important}
   .rpt-paper{border:none!important;border-radius:0!important;box-shadow:none!important;padding:0!important;max-width:none!important}
   .tbl-wrap{overflow:visible!important}
@@ -165,13 +142,11 @@ body.rpt-open{overflow:hidden}
 <div class="app">
   <!-- Amaran jika localStorage disekat atau penuh -->
   <div id="store-warn" class="banner hide" role="alert">
-    <span>&#9888;&#65039;</span>
     <span id="store-warn-txt"></span>
   </div>
   <!-- Pengepala aplikasi -->
   <header class="hdr">
     <div class="brand">
-      <div class="logo" aria-hidden="true">K</div>
       <div class="brand-txt">
         <div class="brand-t">Kutip</div>
         <div class="brand-s" id="hdr-sub">Penjejak Kutipan Guru Kelas</div>
@@ -186,7 +161,6 @@ body.rpt-open{overflow:hidden}
 <!-- Bar navigasi bawah -->
 <nav class="nav" aria-label="Navigasi utama">
   <button data-nav="home" id="n-home"></button>
-  <button data-nav="cols" id="n-cols"></button>
   <button data-nav="classes" id="n-classes"></button>
   <button data-nav="settings" id="n-settings"></button>
 </nav>
@@ -209,6 +183,9 @@ body.rpt-open{overflow:hidden}
     barang: { l: 'Barang', full: 'Kutipan Barang' }
   };
   const IC = {
+    tick: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>',
+    cross: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    half: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4a8 8 0 0 0 0 16z"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
     home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
     cols: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
     classes: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 7a3 3 0 1 1 0 6M17.5 14a5.5 5.5 0 0 1 4 6"/></svg>',
@@ -599,6 +576,37 @@ body.rpt-open{overflow:hidden}
     clearTimeout(ui.toastTimer);
     ui.toastTimer = setTimeout(() => el.classList.add('hide'), 2600);
   }
+  function undoable(col, sid, msg) {
+    const had = Object.prototype.hasOwnProperty.call(col.records || {}, sid);
+    const prev = had ? { ...col.records[sid] } : null;
+    return () => {
+      toast(msg);
+      const b = document.createElement('button');
+      b.textContent = 'Buat asal';
+      b.addEventListener('click', () => {
+        if (had) col.records[sid] = prev; else delete col.records[sid];
+        saveState(); renderDetailDynamic(); toast('Tanda dibatalkan.');
+      });
+      $('#toast').appendChild(b);
+      clearTimeout(ui.toastTimer);
+      ui.toastTimer = setTimeout(() => $('#toast').classList.add('hide'), 5000);
+    };
+  }
+  function openPupilSheet(col, st) {
+    const r = getRec(col, st.id);
+    openModal(
+      `<h3>${esc(st.name)}</h3>${st.guardian ? `<p class="muted">Penjaga: ${esc(st.guardian)}</p>` : ''}
+       <button class="btn btn-pri" id="pp-wa">${IC.wa} Mesej penjaga</button>
+       ${hasSlip(col.type) && r.slip === 'tidak' ? '<button class="btn" id="pp-rs">Ubah sebab tidak setuju</button>' : ''}
+       ${hasMoney(col.type) ? '<button class="btn" id="pp-pay">Ubah jumlah dibayar</button>' : ''}
+       <button class="btn" data-close>Tutup</button>`,
+      m => {
+        $('#pp-wa', m).addEventListener('click', () => openWaModal(col, st));
+        $('#pp-rs', m)?.addEventListener('click', () => openReasonModal(col, st));
+        $('#pp-pay', m)?.addEventListener('click', () => openPartialModal(col, st));
+      }
+    );
+  }
   function closeModal() {
     const root = $('#modal-root');
     root.classList.add('hide');
@@ -638,7 +646,7 @@ body.rpt-open{overflow:hidden}
     if (ok) { toast('Teks berjaya disalin!'); return true; }
     openModal(
       `<h3>${esc(fallbackTitle)}</h3>
-       <div class="banner" style="border-radius:8px;border:1px solid var(--line)"><span>Salin automatik disekat oleh pelayar. Sila tekan lama teks di bawah (atau Ctrl+C) untuk salin manual.</span></div>
+       <div class="banner" style="border-radius:8px;border:1px solid var(--rule-s)"><span>Salin automatik disekat oleh pelayar. Sila tekan lama teks di bawah (atau Ctrl+C) untuk salin manual.</span></div>
        <textarea id="man-copy" readonly style="min-height:170px">${esc(text)}</textarea>
        <button class="btn btn-pri btn-full" data-close>Tutup</button>`,
       r => { const ta = $('#man-copy', r); ta.focus(); ta.select(); }
@@ -655,7 +663,7 @@ body.rpt-open{overflow:hidden}
        <p class="muted small" style="margin:0">${isGrp ? 'Privasi terjaga: mesej ini hanya mengandungi BILANGAN tanpa nama murid.' : 'Untuk penjaga: ' + esc(student.name)}</p>
        <div class="row"><button class="chip ${ui.greet === 'salam' ? 'on' : ''}" id="g-salam">Assalamualaikum &amp; Salam</button><button class="chip ${ui.greet === 'umum' ? 'on' : ''}" id="g-umum">Salam Sejahtera</button></div>
        <textarea id="wa-txt" readonly style="min-height:210px;font-size:13.5px">${esc(renderMsg())}</textarea>
-       <div id="wa-warn" class="banner hide" style="border-radius:8px;border:1px solid var(--line)"><span>Salin automatik disekat. Tekan dan tahan teks di atas untuk salin manual.</span></div>
+       <div id="wa-warn" class="banner hide" style="border-radius:8px;border:1px solid var(--rule-s)"><span>Salin automatik disekat. Tekan dan tahan teks di atas untuk salin manual.</span></div>
        <button class="btn btn-pri btn-full" id="wa-copy">${IC.wa} Salin Mesej</button>`,
       r => {
         const ta = $('#wa-txt', r), warn = $('#wa-warn', r);
@@ -702,12 +710,13 @@ body.rpt-open{overflow:hidden}
     openModal(
       `<h3>Bayaran Separa (RM)</h3>
        <p class="muted small" style="margin:0">${esc(student.name)} — Sasaran: ${rm(col.amount)}</p>
-       <div class="row"><button class="chip" type="button" id="p-half">Separuh (${rm(half)})</button><button class="chip" type="button" id="p-ten">RM10</button><button class="chip" type="button" id="p-full">Penuh (${rm(col.amount)})</button></div>
+       <div class="row wrap"><button class="chip" type="button" id="p-half">Separuh (${rm(half)})</button><button class="chip" type="button" id="p-ten">RM10</button><button class="chip" type="button" id="p-full">Penuh (${rm(col.amount)})</button><button class="chip" type="button" id="p-none">Belum bayar</button></div>
        <div class="fg"><label class="lbl" for="p-in">Jumlah telah dibayar (RM)</label><input id="p-in" type="number" step="0.10" min="0" inputmode="decimal" value="${rec.paid > 0 && rec.paid < col.amount ? rec.paid.toFixed(2) : ''}" placeholder="0.00"></div>
        <div class="row"><button class="btn btn-out grow" data-close>Tutup</button><button class="btn btn-pri grow" id="p-save">Simpan</button></div>`,
       r => {
         const inp = $('#p-in', r);
         $('#p-half', r).addEventListener('click', () => inp.value = half.toFixed(2));
+        $('#p-none', r).addEventListener('click', () => inp.value = '0');
         $('#p-ten', r).addEventListener('click', () => inp.value = '10.00');
         $('#p-full', r).addEventListener('click', () => inp.value = col.amount.toFixed(2));
         $('#p-save', r).addEventListener('click', () => {
@@ -771,7 +780,8 @@ body.rpt-open{overflow:hidden}
       `<h3>${st ? 'Ubah Maklumat Murid' : 'Tambah Seorang Murid'}</h3>
        <div class="fg"><label class="lbl" for="s-nm">Nama Murid</label><input id="s-nm" maxlength="100" value="${esc(st?.name || '')}" placeholder="Nama penuh murid"></div>
        <div class="fg"><label class="lbl" for="s-gd">Nama Penjaga (pilihan, untuk mesej WA)</label><input id="s-gd" maxlength="80" value="${esc(st?.guardian || '')}" placeholder="Contoh: Puan Aminah"></div>
-       <div class="row"><button class="btn btn-out grow" data-close>Batal</button><button class="btn btn-pri grow" id="s-save">Simpan</button></div>`,
+       <div class="row"><button class="btn btn-out grow" data-close>Batal</button><button class="btn btn-pri grow" id="s-save">Simpan</button></div>
+       ${st ? `<button class="btn btn-bad" data-act="del-st" data-sid="${esc(st.id)}" data-close>Buang murid</button>` : ''}`,
       r => {
         $('#s-save', r).addEventListener('click', () => {
           const name = cleanName($('#s-nm', r).value);
@@ -845,7 +855,7 @@ body.rpt-open{overflow:hidden}
     const { title, text, dlText, mime, filename, info, warnMsg = '', showMarkBackup = false, onOk } = opts;
     openModal(
       `<div class="row-sb"><h3>${esc(title)}</h3><button class="btn btn-sm btn-out" data-close>Tutup</button></div>
-       <div class="banner ${warnMsg ? '' : 'hide'}" id="exp-warn" style="border-radius:8px;border:1px solid var(--line)"><span>${esc(warnMsg)}</span></div>
+       <div class="banner ${warnMsg ? '' : 'hide'}" id="exp-warn" style="border-radius:8px;border:1px solid var(--rule-s)"><span>${esc(warnMsg)}</span></div>
        <p class="muted small" style="margin:0">${esc(info)}</p>
        <textarea id="exp-txt" readonly style="min-height:190px;font-family:monospace;font-size:12px">${esc(text)}</textarea>
        <div class="g2">
@@ -981,7 +991,7 @@ body.rpt-open{overflow:hidden}
           <button class="btn btn-out btn-sm grow" style="min-height:40px;background:var(--card)" id="rpt-copy">Salin Laporan</button>
           <button class="btn btn-bad btn-sm" style="min-height:40px" id="rpt-close">Tutup</button>
         </div>
-        <div id="rpt-warn" class="banner hide" role="alert" style="border-radius:8px;border:1px solid var(--line)"></div>
+        <div id="rpt-warn" class="banner hide" role="alert" style="border-radius:8px;border:1px solid var(--rule-s)"></div>
       </div>
       <div class="rpt-paper">
         <div class="rpt-sch">${esc(state.meta.school || 'Nama Sekolah: (Belum ditetapkan di Tetapan)')}</div>
@@ -1078,166 +1088,100 @@ body.rpt-open{overflow:hidden}
     );
   }
 
-  /* ===== PAPARAN SKRIN (UTAMA, KUTIPAN, KELAS, TETAPAN) ===== */
+  /* ===== PAPARAN SKRIN: DAFTAR KUTIPAN, HELAIAN, KELAS, TETAPAN ===== */
   function renderNav() {
-    const items = [['home', 'Utama', IC.home], ['cols', 'Kutipan', IC.cols], ['classes', 'Kelas', IC.classes], ['settings', 'Tetapan', IC.settings]];
+    const items = [['home', 'Kutipan', IC.cols], ['classes', 'Kelas', IC.classes], ['settings', 'Tetapan', IC.settings]];
+    const cur = ui.tab === 'cols' ? 'home' : ui.tab;
     items.forEach(([k, lbl, ic]) => {
       const b = $('#n-' + k);
       b.innerHTML = `${ic}<span>${lbl}</span>`;
-      b.classList.toggle('on', ui.tab === k);
+      b.classList.toggle('on', cur === k);
+      if (cur === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    const activeK = ui.tab === 'cols' && ui.activeCol ? getCol(ui.activeCol) : null;
-    $('#hdr-sub').textContent = activeK ? (getClass(activeK.classId)?.name || 'Kutipan') : (state.meta.school || 'Penjejak Kutipan Guru Kelas');
-    $('#hdr-add').classList.toggle('hide', ui.tab === 'classes' || ui.tab === 'settings');
+    $('#hdr-sub').textContent = state.meta.school || 'Buku kutipan guru kelas';
+    const sheet = ui.tab === 'cols' && ui.activeCol && getCol(ui.activeCol);
+    $('#hdr-add').classList.toggle('hide', Boolean(sheet) || cur !== 'home' || !state.classes.length);
   }
-  function colCardHtml(col) {
-    const cls = getClass(col.classId);
-    const st = calcCol(col);
-    const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
-    return `<div class="card col" style="gap:8px">
-      <div class="row-sb" style="align-items:flex-start">
-        <div class="grow">
-          <div class="row wrap" style="gap:5px;margin-bottom:3px"><span class="badge b-pri">${esc(TYPES[col.type].l)}</span><span class="badge">${esc(cls?.name || 'Tiada kelas')}</span>${dueBadgeHtml(col, st)}</div>
-          <h3 style="word-break:break-word">${esc(col.title)}</h3>
-          ${col.dueDate ? `<div class="small muted">Tarikh akhir: ${esc(fmtDate(col.dueDate))}</div>` : ''}
-        </div>
-        <button class="btn btn-sm btn-out" data-act="wa-grp" data-id="${esc(col.id)}" aria-label="Salin peringatan WhatsApp kumpulan">${IC.wa} WA</button>
-      </div>
-      <div class="prog ${st.overdue ? 'bad' : pct < 100 && st.pending > 0 ? '' : ''}"><i style="width:${pct}%"></i></div>
-      <div class="row-sb small">
-        <span><strong>${st.done}/${st.total}</strong> selesai &bull; ${st.pending} belum${st.slipTidak ? ` &bull; ${st.slipTidak} tidak setuju` : ''}</span>
-        ${hasMoney(col.type) ? `<strong>${rm(st.collected)} / ${rm(st.target)}</strong>` : `<strong>${pct}%</strong>`}
-      </div>
-      <button class="btn btn-pri btn-sm btn-full" data-act="open-col" data-id="${esc(col.id)}">Buka Senarai Murid</button>
-    </div>`;
+  function dueText(col, st) {
+    if (st.total && !st.pending) return 'Selesai';
+    if (!col.dueDate) return 'Tiada tarikh akhir';
+    if (st.overdue) return `<span class="late">Lewat ${Math.abs(st.diff)} hari</span>`;
+    if (st.diff === 0) return '<span class="late">Akhir hari ini</span>';
+    if (st.diff === 1) return 'Akhir esok';
+    return 'Akhir ' + esc(fmtDate(col.dueDate));
   }
   function renderHome() {
     if (!state.classes.length && !state.collections.length) {
-      return `<div class="card empty">
-        <div class="logo" style="width:48px;height:48px;font-size:24px">K</div>
-        <h2>Selamat datang ke Kutip</h2>
-        <p class="muted" style="margin:0">Jejak slip balasan, bayaran wang dan barang murid dengan pantas dari telefon anda.</p>
-        <div class="col" style="width:100%;margin-top:6px">
-          <button class="btn btn-pri btn-full" data-act="new-class">+ Cipta Kelas Pertama</button>
-          <button class="btn btn-out btn-full" data-act="load-sample">Muat Data Contoh (Nama Rekaan)</button>
-        </div>
+      return `<div class="pad">
+        <h2>Siapa belum hantar? Tanda di sini.</h2>
+        <ol class="steps"><li>Cipta kelas dan tampal senarai nama.</li><li>Buka kutipan: slip, wang atau barang.</li><li>Tanda setiap murid, kemudian salin peringatan WhatsApp.</li></ol>
+        <button class="btn btn-pri btn-full" data-act="new-class">Cipta kelas pertama</button>
+        <button class="btn btn-full" data-act="load-sample">Cuba dengan data contoh (nama rekaan)</button>
       </div>`;
     }
     const cols = ui.homeCls === 'all' ? state.collections : state.collections.filter(k => k.classId === ui.homeCls);
-    let overdueCnt = 0, pendingTotal = 0, collected = 0, target = 0;
-    const enriched = cols.map(k => {
+    let pending = 0, late = 0, balance = 0;
+    const list = cols.map(k => {
       const s = calcCol(k);
-      if (s.overdue) overdueCnt++;
-      pendingTotal += s.pending;
-      collected += s.collected;
-      target += s.target;
+      pending += s.pending; if (s.overdue) late++; balance += s.balance;
       return { k, s };
-    }).sort((a, b) => (b.s.overdue - a.s.overdue) || ((a.k.dueDate || '9999') < (b.k.dueDate || '9999') ? -1 : 1));
-    const mPct = target > 0 ? Math.min(100, Math.round((collected / target) * 100)) : 0;
-    const bkWarn = backupAlertInfo();
-    const bkHtml = bkWarn
-      ? `<div class="banner" style="border-radius:var(--r);border:1px solid var(--line);align-items:center;justify-content:space-between;flex-wrap:wrap" role="alert">
-           <div class="row grow" style="align-items:flex-start;min-width:185px">
-             <span>&#9888;&#65039;</span>
-             <div class="small"><strong>Peringatan Sandaran:</strong> ${esc(bkWarn.msg)} Sila buat sandaran JSON supaya data selamat.</div>
-           </div>
-           <button class="btn btn-sm btn-out" style="background:var(--card)" data-act="backup-json">Sandar</button>
-         </div>` : '';
-    const clsChips = state.classes.length > 1
-      ? `<div class="chips"><button class="chip ${ui.homeCls === 'all' ? 'on' : ''}" data-act="h-cls" data-id="all">Semua Kelas</button>${state.classes.map(c => `<button class="chip ${ui.homeCls === c.id ? 'on' : ''}" data-act="h-cls" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>` : '';
-    return `${bkHtml}${clsChips}
-      <div class="kpis">
-        <div class="kpi ${overdueCnt > 0 ? 'danger' : ''}">
-          <div class="kpi-l">Kutipan Lewat</div>
-          <div class="kpi-v">${overdueCnt}</div>
-          <div class="kpi-sub">${overdueCnt ? 'Perlu tindakan segera' : 'Tiada yang lewat'}</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-l">Baki Belum Selesai</div>
-          <div class="kpi-v">${pendingTotal}</div>
-          <div class="kpi-sub">Rekod murid tertunggak</div>
-        </div>
-        <div class="kpi kpi-wide">
-          <div class="row-sb"><span class="kpi-l">Wang Dikutip / Sasaran</span><span class="badge ${mPct >= 100 && target > 0 ? 'b-ok' : 'b-pri'}">${mPct}%</span></div>
-          <div class="kpi-v" style="font-size:20px">${rm(collected)} <span class="muted" style="font-size:14px;font-weight:600">/ ${rm(target)}</span></div>
-          <div class="prog" style="margin-top:8px"><i style="width:${mPct}%"></i></div>
-          <div class="kpi-sub">Baki perlu dikutip: ${rm(Math.max(0, target - collected))}</div>
-        </div>
-      </div>
-      <div class="row-sb"><h2>Senarai Kutipan (${enriched.length})</h2><button class="btn btn-sm btn-out" data-act="new-col">+ Baru</button></div>
-      ${enriched.length ? enriched.map(x => colCardHtml(x.k)).join('') : '<div class="card empty">Belum ada kutipan untuk kelas ini.<button class="btn btn-pri btn-sm" data-act="new-col">+ Tambah Kutipan</button></div>'}`;
+    }).sort((a, b) => (b.s.overdue - a.s.overdue) || ((b.s.pending > 0) - (a.s.pending > 0)) || ((a.k.dueDate || '9999') < (b.k.dueDate || '9999') ? -1 : 1));
+    const bk = backupAlertInfo();
+    const chips = state.classes.length > 1
+      ? `<div class="chips"><button class="chip ${ui.homeCls === 'all' ? 'on' : ''}" data-act="h-cls" data-id="all">Semua kelas</button>${state.classes.map(c => `<button class="chip ${ui.homeCls === c.id ? 'on' : ''}" data-act="h-cls" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>` : '';
+    return `${bk ? `<div class="note" role="status"><span>Peringatan Sandaran: ${esc(bk.msg)}</span><button class="link" data-act="backup-json">Sandar</button></div>` : ''}${chips}
+      ${list.length ? `<p class="summary"><strong>${pending}</strong> belum selesai${late ? `, <span class="late">${late} kutipan lewat</span>` : ''}${balance > 0 ? `. Baki wang <strong>${rm(balance)}</strong>` : ''}</p>` : ''}
+      ${list.map(({ k, s }) => `<button class="entry" data-act="open-col" data-id="${esc(k.id)}">
+          <span><span class="entry-t">${esc(k.title)}</span>
+          <span class="entry-m">${esc(getClass(k.classId)?.name || 'Tiada kelas')} · ${esc(TYPES[k.type].l)} · ${dueText(k, s)}</span>
+          ${hasMoney(k.type) ? `<span class="entry-m">${rm(s.collected)} daripada ${rm(s.target)}</span>` : ''}</span>
+          <span class="left ${s.pending ? '' : 'clear'}">${s.pending || !s.total ? `<b>${s.pending}</b><span>belum</span>` : `<b>${IC.tick}</b><span>siap</span>`}</span>
+        </button>`).join('')}
+      ${list.length ? '' : `<div class="empty">Belum ada kutipan.<button class="btn btn-pri" data-act="new-col">Tambah kutipan</button></div>`}`;
   }
-  function renderColList() {
-    const cols = ui.colCls === 'all' ? state.collections : state.collections.filter(k => k.classId === ui.colCls);
-    const chips = `<div class="chips"><button class="chip ${ui.colCls === 'all' ? 'on' : ''}" data-act="k-cls" data-id="all">Semua (${state.collections.length})</button>${state.classes.map(c => `<button class="chip ${ui.colCls === c.id ? 'on' : ''}" data-act="k-cls" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>`;
-    return `<div class="row-sb"><h2>Kutipan</h2><button class="btn btn-pri btn-sm" data-act="new-col">+ Kutipan Baru</button></div>
-      ${state.classes.length ? chips : ''}
-      ${cols.length ? cols.map(colCardHtml).join('') : `<div class="card empty"><p style="margin:0">${state.classes.length ? 'Belum ada kutipan dicipta.' : 'Cipta kelas dahulu untuk mula menjejak kutipan.'}</p><button class="btn btn-pri btn-sm" data-act="${state.classes.length ? 'new-col' : 'new-class'}">${state.classes.length ? '+ Cipta Kutipan' : '+ Cipta Kelas'}</button></div>`}`;
+  function colDefs(col) {
+    const d = [];
+    if (hasSlip(col.type)) d.push(['slip', 'Slip']);
+    if (hasMoney(col.type)) d.push(['pay', 'Bayar']);
+    if (col.type === 'barang') d.push(['item', 'Barang']);
+    return d;
+  }
+  function cellHtml(col, s, kind) {
+    const r = getRec(col, s.id);
+    let cls = '', mark = '', word = 'Belum', act = 'tap-' + kind;
+    if (kind === 'slip') {
+      if (r.slip === 'setuju') { cls = 'ok'; mark = IC.tick; word = 'Setuju'; }
+      else if (r.slip === 'tidak') { cls = 'no-go'; mark = IC.cross; word = 'Tidak'; }
+    } else if (kind === 'pay') {
+      if (col.type === 'slip_wang' && r.slip === 'tidak' && paidOf(col, r) === 0) { word = 'Kecuali'; }
+      else if (r.pay === 'penuh') { cls = 'ok'; mark = IC.tick; word = 'Penuh'; }
+      else if (r.pay === 'separa') { cls = 'part'; mark = IC.half; word = rm(paidOf(col, r)).replace('.00', ''); }
+    } else if (r.done) { cls = 'ok'; mark = IC.tick; word = 'Sudah'; }
+    const head = kind === 'slip' ? 'Slip' : kind === 'pay' ? 'Bayaran' : 'Barang';
+    return `<button class="cell ${cls}" data-act="${act}" data-sid="${esc(s.id)}" aria-label="${head} ${esc(s.name)}: ${esc(word)}"><i>${mark}</i>${esc(word)}</button>`;
   }
   function studentRowHtml(col, s, idx) {
     const r = getRec(col, s.id);
-    const sCls = r.slip === 'setuju' ? 'st-ok' : r.slip === 'tidak' ? 'st-bad' : 'st-belum';
-    const sTxt = r.slip === 'setuju' ? '✓ Setuju' : r.slip === 'tidak' ? '✕ Tidak Setuju' : '○ Belum';
-    const pVal = paidOf(col, r);
-    const pCls = r.pay === 'penuh' ? 'st-ok' : r.pay === 'separa' ? 'st-warn' : 'st-belum';
-    const pTxt = r.pay === 'penuh' ? `✓ Penuh ${rm(col.amount)}` : r.pay === 'separa' ? `◐ Separa ${rm(pVal)}` : '○ Belum Bayar';
-    const bCls = r.done ? 'st-ok' : 'st-belum';
-    const bTxt = r.done ? '✓ Sudah' : '○ Belum';
-    const waBtn = `<button class="btn btn-ic btn-out" data-act="wa-one" data-sid="${esc(s.id)}" aria-label="Salin mesej penjaga ${esc(s.name)}">${IC.wa}</button>`;
-    const meta = [];
-    if (s.guardian) meta.push(esc(s.guardian));
-    if (hasSlip(col.type) && r.slip === 'tidak') {
-      meta.push(`<button class="badge b-bad" data-act="edit-reason" data-sid="${esc(s.id)}">Sebab: ${esc(r.reason || 'tambah sebab')}</button>`);
-    }
-    if (hasMoney(col.type) && r.pay === 'separa') {
-      meta.push(`<button class="badge b-warn" data-act="edit-pay" data-sid="${esc(s.id)}">Ubah RM (baki ${rm(Math.max(0, col.amount - pVal))})</button>`);
-    }
-    const btns = col.type === 'slip_wang'
-      ? `<div class="s-acts">
-           <button class="st-btn ${sCls}" data-act="tap-slip" data-sid="${esc(s.id)}">Slip: ${sTxt}</button>
-           <button class="st-btn ${pCls}" data-act="tap-pay" data-sid="${esc(s.id)}" ${r.slip === 'tidak' ? 'title="Dikecualikan kerana tidak setuju"' : ''}>${r.slip === 'tidak' && pVal === 0 ? 'Dikecualikan' : pTxt}</button>
-         </div>`
-      : col.type === 'slip'
-        ? `<button class="st-btn st-compact ${sCls}" data-act="tap-slip" data-sid="${esc(s.id)}">${sTxt}</button>`
-        : col.type === 'wang'
-          ? `<button class="st-btn st-compact ${pCls}" data-act="tap-pay" data-sid="${esc(s.id)}">${pTxt}</button>`
-          : `<button class="st-btn st-compact ${bCls}" data-act="tap-item" data-sid="${esc(s.id)}">${bTxt}</button>`;
-    return `<div class="s-item">
-      <div class="s-top">
-        <div class="row grow" style="align-items:flex-start">
-          <span class="s-num">${idx + 1}.</span>
-          <div class="grow">
-            <div class="s-name">${esc(s.name)}</div>
-            ${meta.length ? `<div class="s-meta row wrap" style="gap:4px">${meta.join('')}</div>` : ''}
-          </div>
-        </div>
-        ${col.type === 'slip_wang' ? waBtn : `<div class="row" style="flex-shrink:0">${waBtn}</div>`}
-      </div>
-      ${col.type === 'slip_wang' ? btns : `<div class="row-sb">${isDone(col, r) ? '<span class="badge b-ok">Selesai</span>' : '<span class="badge b-warn">Belum selesai</span>'}${btns}</div>`}
-    </div>`;
+    const note = hasSlip(col.type) && r.slip === 'tidak' && r.reason ? r.reason
+      : hasMoney(col.type) && r.pay === 'separa' ? `Baki ${rm(Math.max(0, col.amount - paidOf(col, r)))}` : (s.guardian || '');
+    return `<div class="grid-row"><span class="no">${idx + 1}</span>
+      <button class="who" data-act="pupil" data-sid="${esc(s.id)}"><b>${esc(s.name)}</b>${note ? `<small>${esc(note)}</small>` : ''}</button>
+      ${colDefs(col).map(([k]) => cellHtml(col, s, k)).join('')}</div>`;
   }
   function renderDetailDynamic() {
     const col = getCol(ui.activeCol);
     if (!col) return;
     const cls = getClass(col.classId);
     const st = calcCol(col);
-    const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
     const sumEl = $('#col-summary');
     if (sumEl) {
-      sumEl.innerHTML = `
-        <div class="row wrap" style="gap:5px"><span class="badge b-pri">${esc(TYPES[col.type].full)}</span>${dueBadgeHtml(col, st)}<span class="badge">${esc(cls?.name || '-')}</span></div>
-        <h2 style="word-break:break-word">${esc(col.title)}</h2>
-        ${col.itemNote ? `<div class="small muted">${esc(col.itemNote)}</div>` : ''}
-        <div class="prog ${st.overdue ? 'bad' : ''}"><i style="width:${pct}%"></i></div>
-        <div class="row-sb small wrap">
-          <span><strong>${st.done}/${st.total}</strong> selesai &bull; <strong>${st.pending}</strong> belum</span>
-          ${hasMoney(col.type) ? `<span>Dikutip: <strong>${rm(st.collected)}</strong> / ${rm(st.target)}</span>` : `<span>${pct}%</span>`}
-        </div>
-        <div class="row wrap" style="gap:5px">
-          ${hasSlip(col.type) ? `<span class="badge b-ok">Setuju: ${st.slipSetuju}</span><span class="badge b-bad">Tidak: ${st.slipTidak}</span><span class="badge">Belum slip: ${st.slipBelum}</span>` : ''}
-          ${hasMoney(col.type) ? `<span class="badge b-ok">Penuh: ${st.payPenuh}</span><span class="badge b-warn">Separa: ${st.paySepara}</span><span class="badge">Baki: ${rm(st.balance)}</span>` : ''}
-        </div>`;
+      const bits = [`<strong>${st.done}/${st.total}</strong> selesai`];
+      if (hasSlip(col.type)) bits.push(`${st.slipSetuju} setuju, ${st.slipTidak} tidak`);
+      if (hasMoney(col.type)) bits.push(`<strong>${rm(st.collected)}</strong> daripada ${rm(st.target)}`);
+      sumEl.innerHTML = bits.join(' · ');
     }
+    const dock = $('#dock-count');
+    if (dock) dock.textContent = st.pending ? `(${st.pending} belum)` : '(semua siap)';
     const listEl = $('#student-list');
     if (listEl) {
       const sts = cls ? cls.students : [];
@@ -1248,100 +1192,67 @@ body.rpt-open{overflow:hidden}
         if (ui.filter === 'pending') return !isDone(col, r);
         if (ui.filter === 'done') return isDone(col, r);
         if (ui.filter === 'tidak') return r.slip === 'tidak';
-        if (ui.filter === 'separa') return r.pay === 'separa';
         return true;
       });
       listEl.innerHTML = filtered.length
         ? filtered.map(x => studentRowHtml(col, x.s, x.idx)).join('')
-        : `<div class="card empty">${sts.length ? 'Tiada murid sepadan dengan carian/tapisan.' : 'Kelas ini belum ada murid. Pergi ke tab Kelas untuk tampal senarai nama.'}</div>`;
+        : `<div class="empty">${sts.length ? 'Tiada murid sepadan.' : 'Kelas ini belum ada murid. Tambah nama di tab Kelas.'}</div>`;
     }
     document.querySelectorAll('[data-flt]').forEach(b => b.classList.toggle('on', b.dataset.flt === ui.filter));
   }
   function renderColDetail(col) {
-    return `<button class="btn btn-sm btn-out" style="align-self:flex-start" data-act="back-cols">&larr; Semua Kutipan</button>
-      <div class="card col" id="col-summary" style="gap:7px"></div>
-      <div class="act-grid">
-        <button class="act-btn" data-act="wa-grp" data-id="${esc(col.id)}">${IC.wa}<span>WA Kump.</span></button>
-        <button class="act-btn" data-act="print" data-id="${esc(col.id)}">${IC.print}<span>Cetak</span></button>
-        <button class="act-btn" data-act="csv" data-id="${esc(col.id)}">${IC.csv}<span>CSV</span></button>
-        <button class="act-btn" data-act="edit-col" data-id="${esc(col.id)}">${IC.edit}<span>Ubah</span></button>
+    const st = calcCol(col), defs = colDefs(col), id = esc(col.id);
+    return `<div class="sheet-head">
+        <button class="link" data-act="back-cols">&larr; Semua kutipan</button>
+        <h2>${esc(col.title)}</h2>
+        <p class="muted">${esc(getClass(col.classId)?.name || '-')} · ${dueText(col, st)}${hasMoney(col.type) ? ` · ${rm(col.amount)} seorang` : ''}${col.itemNote ? ` · ${esc(col.itemNote)}` : ''}</p>
       </div>
-      <input id="search-in" type="search" value="${esc(ui.search)}" placeholder="Cari nama murid atau penjaga..." aria-label="Cari murid">
+      <div class="totals" id="col-summary"></div>
       <div class="chips">
-        <button class="chip ${ui.filter === 'all' ? 'on' : ''}" data-flt="all">Semua</button>
-        <button class="chip ${ui.filter === 'pending' ? 'on' : ''}" data-flt="pending">Belum Selesai</button>
-        <button class="chip ${ui.filter === 'done' ? 'on' : ''}" data-flt="done">Selesai</button>
-        ${hasSlip(col.type) ? `<button class="chip ${ui.filter === 'tidak' ? 'on' : ''}" data-flt="tidak">Tidak Setuju</button>` : ''}
-        ${hasMoney(col.type) ? `<button class="chip ${ui.filter === 'separa' ? 'on' : ''}" data-flt="separa">Separa</button>` : ''}
+        <button class="chip" data-flt="all">Semua</button><button class="chip" data-flt="pending">Belum</button><button class="chip" data-flt="done">Selesai</button>
+        ${hasSlip(col.type) ? '<button class="chip" data-flt="tidak">Tidak setuju</button>' : ''}
       </div>
-      <div class="small muted">Tip: satu ketikan pada butang status untuk tukar terus.</div>
-      <div class="col" id="student-list"></div>`;
+      <div class="search"><input id="search-in" type="search" value="${esc(ui.search)}" placeholder="Cari nama murid" aria-label="Cari murid"></div>
+      <div style="--n:${defs.length}">
+        <div class="grid-row grid-head"><span></span><span style="padding-left:10px">Nama</span>${defs.map(d => `<span>${d[1]}</span>`).join('')}</div>
+        <div id="student-list"></div>
+      </div>
+      <div class="pad"><p class="muted small">Ketik petak untuk menanda. Ketik nama untuk mesej penjaga.</p><div class="tools"><button class="link" data-act="print" data-id="${id}">${IC.print} Cetak</button><button class="link" data-act="csv" data-id="${id}">${IC.csv} CSV</button><button class="link" data-act="edit-col" data-id="${id}">${IC.edit} Ubah</button></div></div>
+      <div class="dock"><button class="btn btn-pri btn-full" data-act="wa-grp" data-id="${id}">${IC.wa}<span>Peringatan WhatsApp <span id="dock-count"></span></span></button></div>`;
   }
   function renderClasses() {
     if (!state.classes.length) {
-      return `<div class="row-sb"><h2>Kelas &amp; Murid</h2><button class="btn btn-pri btn-sm" data-act="new-class">+ Kelas</button></div>
-        <div class="card empty"><p style="margin:0">Belum ada kelas. Cipta kelas pertama dan tampal senarai nama murid sekali gus.</p><button class="btn btn-pri" data-act="new-class">+ Cipta Kelas Pertama</button></div>`;
+      return `<div class="empty">Belum ada kelas. Cipta kelas, kemudian tampal semua nama sekali gus.<button class="btn btn-pri" data-act="new-class">Cipta kelas</button></div>`;
     }
     if (!getClass(ui.activeCls)) ui.activeCls = state.classes[0].id;
     const cls = getClass(ui.activeCls);
-    return `<div class="row-sb"><h2>Kelas &amp; Murid</h2><button class="btn btn-pri btn-sm" data-act="new-class">+ Kelas Baru</button></div>
-      <div class="chips">${state.classes.map(c => `<button class="chip ${c.id === cls.id ? 'on' : ''}" data-act="sel-cls" data-id="${esc(c.id)}">${esc(c.name)} (${c.students.length})</button>`).join('')}</div>
-      <div class="card col">
-        <div class="row-sb">
-          <div class="grow"><h3>${esc(cls.name)}</h3><div class="small muted">${cls.students.length} murid berdaftar</div></div>
-          <div class="row">
-            <button class="btn btn-ic btn-out" data-act="edit-class" data-id="${esc(cls.id)}" aria-label="Ubah nama kelas">${IC.edit}</button>
-            <button class="btn btn-ic btn-bad" data-act="del-class" data-id="${esc(cls.id)}" aria-label="Padam kelas">${IC.del}</button>
-          </div>
-        </div>
-        <div class="g2">
-          <button class="btn btn-pri btn-sm" data-act="paste-names" data-id="${esc(cls.id)}">Tampal Senarai</button>
-          <button class="btn btn-out btn-sm" data-act="add-st" data-id="${esc(cls.id)}">+ Seorang Murid</button>
-        </div>
+    return `<div class="chips">${state.classes.map(c => `<button class="chip ${c.id === cls.id ? 'on' : ''}" data-act="sel-cls" data-id="${esc(c.id)}">${esc(c.name)} (${c.students.length})</button>`).join('')}<button class="chip" data-act="new-class">+ Kelas</button></div>
+      <div class="pad">
+        <div class="g2"><button class="btn btn-pri btn-sm" data-act="paste-names" data-id="${esc(cls.id)}">Tampal senarai</button><button class="btn btn-sm" data-act="add-st" data-id="${esc(cls.id)}">Tambah murid</button></div>
+        <div class="tools"><button class="link" data-act="edit-class" data-id="${esc(cls.id)}">Ubah nama kelas</button><button class="link late" data-act="del-class" data-id="${esc(cls.id)}">Padam kelas</button></div>
       </div>
-      <div class="col">
-        ${cls.students.length ? cls.students.map((s, i) => `
-          <div class="s-item" style="padding:9px 11px">
-            <div class="row-sb">
-              <div class="row grow" style="align-items:flex-start"><span class="s-num">${i + 1}.</span><div class="grow"><div class="s-name">${esc(s.name)}</div>${s.guardian ? `<div class="s-meta">Penjaga: ${esc(s.guardian)}</div>` : ''}</div></div>
-              <div class="row" style="flex-shrink:0">
-                <button class="btn btn-ic btn-out" data-act="edit-st" data-sid="${esc(s.id)}" aria-label="Ubah murid">${IC.edit}</button>
-                <button class="btn btn-ic btn-bad" data-act="del-st" data-sid="${esc(s.id)}" aria-label="Padam murid">${IC.del}</button>
-              </div>
-            </div>
-          </div>`).join('') : '<div class="card empty">Belum ada murid. Tekan "Tampal Senarai" untuk masukkan nama sekaligus.</div>'}
-      </div>`;
+      ${cls.students.length ? cls.students.map((s, i) => `<button class="line" data-act="edit-st" data-sid="${esc(s.id)}"><span class="n">${i + 1}</span><span class="grow">${esc(s.name)}${s.guardian ? `<small>${esc(s.guardian)}</small>` : ''}</span>${IC.edit}</button>`).join('') : '<div class="empty">Belum ada murid. Tekan "Tampal senarai".</div>'}`;
   }
   function renderSettings() {
     const nSt = state.classes.reduce((a, c) => a + c.students.length, 0);
-    return `<h2>Tetapan &amp; Sandaran</h2>
-      <div class="card col">
-        <h3>Profil Guru (pilihan)</h3>
-        <div class="fg"><label class="lbl" for="set-tch">Nama Guru (untuk tandatangan WA &amp; cetakan)</label><input id="set-tch" maxlength="80" value="${esc(state.meta.teacher)}" placeholder="Contoh: Cikgu Aminah"></div>
-        <div class="fg"><label class="lbl" for="set-sch">Nama Sekolah (untuk laporan cetak)</label><input id="set-sch" maxlength="100" value="${esc(state.meta.school)}" placeholder="Contoh: SK Taman Sejahtera"></div>
-        <button class="btn btn-pri btn-sm" id="save-meta" style="align-self:flex-start">Simpan Profil</button>
+    return `<div class="sec">
+        <h3>Profil guru</h3>
+        <div class="fg"><label class="lbl" for="set-tch">Nama guru (pada mesej dan laporan)</label><input id="set-tch" maxlength="80" value="${esc(state.meta.teacher)}" placeholder="Contoh: Cikgu Aminah"></div>
+        <div class="fg"><label class="lbl" for="set-sch">Nama sekolah (pada laporan)</label><input id="set-sch" maxlength="100" value="${esc(state.meta.school)}" placeholder="Contoh: SK Taman Sejahtera"></div>
+        <button class="btn btn-pri btn-sm" id="save-meta" style="align-self:flex-start">Simpan profil</button>
       </div>
-      <div class="card col">
-        <h3>Sandaran &amp; Pulih JSON</h3>
-        <div class="small muted">Data semasa: <strong>${state.classes.length}</strong> kelas, <strong>${nSt}</strong> murid, <strong>${state.collections.length}</strong> kutipan.</div>
-        <div class="small muted">Sandaran terakhir: <strong>${state.meta.lastBackup ? esc(fmtIsoDate(state.meta.lastBackup)) : 'Belum pernah'}</strong></div>
-        <div class="g2">
-          <button class="btn btn-pri btn-sm" data-act="backup-json">Muat Turun JSON</button>
-          <button class="btn btn-out btn-sm" data-act="backup-text">Papar / Salin JSON</button>
-        </div>
-        <div class="g2">
-          <button class="btn btn-out btn-sm" data-act="restore-file">Pilih Fail JSON</button>
-          <button class="btn btn-out btn-sm" data-act="restore-paste">Tampal JSON</button>
-        </div>
+      <div class="sec">
+        <h3>Sandaran</h3>
+        <p class="muted">Rekod disimpan dalam pelayar ini sahaja. Kini: ${state.classes.length} kelas, ${nSt} murid, ${state.collections.length} kutipan. Sandaran terakhir: ${state.meta.lastBackup ? esc(fmtIsoDate(state.meta.lastBackup)) : 'belum pernah'}.</p>
+        <button class="btn btn-pri" data-act="backup-json">Simpan fail sandaran</button>
+        <div class="g2"><button class="btn btn-sm" data-act="restore-file">Pulih dari fail</button><button class="btn btn-sm" data-act="restore-paste">Pulih dari teks</button></div>
+        <button class="link" data-act="backup-text" style="align-self:flex-start">Salin sandaran sebagai teks</button>
         <input type="file" id="json-file" class="sr-file" accept=".json,application/json">
       </div>
-      <div class="card col">
-        <h3>Data Contoh &amp; Set Semula</h3>
-        <p class="small muted" style="margin:0">Data contoh mengandungi nama rekaan semata-mata untuk mencuba semua fungsi aplikasi.</p>
-        <div class="g2">
-          <button class="btn btn-ok btn-sm" data-act="load-sample">Muat Data Contoh</button>
-          <button class="btn btn-bad btn-sm" data-act="wipe-all">Padam Semua Data</button>
-        </div>
+      <div class="sec">
+        <h3>Data contoh dan set semula</h3>
+        <p class="muted">Data contoh menggunakan nama rekaan sahaja.</p>
+        <div class="g2"><button class="btn btn-sm" data-act="load-sample">Muat data contoh</button><button class="btn btn-sm btn-bad" data-act="wipe-all">Padam semua data</button></div>
       </div>`;
   }
   function render() {
@@ -1357,7 +1268,7 @@ body.rpt-open{overflow:hidden}
         sIn.addEventListener('input', e => { ui.search = e.target.value; renderDetailDynamic(); });
       } else {
         ui.activeCol = null;
-        view.innerHTML = renderColList();
+        view.innerHTML = renderHome();
       }
     } else if (ui.tab === 'classes') view.innerHTML = renderClasses();
     else if (ui.tab === 'settings') {
@@ -1381,7 +1292,7 @@ body.rpt-open{overflow:hidden}
   /* ===== PENGENDALI TINDAKAN (EVENT DELEGATION) ===== */
   document.addEventListener('click', e => {
     const navBtn = e.target.closest('[data-nav]');
-    if (navBtn) { ui.tab = navBtn.dataset.nav; if (ui.tab !== 'cols') ui.activeCol = null; render(); window.scrollTo(0, 0); return; }
+    if (navBtn) { ui.tab = navBtn.dataset.nav; ui.activeCol = null; render(); window.scrollTo(0, 0); return; }
 
     const flt = e.target.closest('[data-flt]');
     if (flt) { ui.filter = flt.dataset.flt; renderDetailDynamic(); return; }
@@ -1392,13 +1303,13 @@ body.rpt-open{overflow:hidden}
     const col = getCol(ui.activeCol);
     const cls = getClass(ui.activeCls);
 
-    if (act === 'quick-new' || act === 'new-col') return openColModal();
+    if (act === 'quick-new' || act === 'new-col') { ui.colCls = ui.homeCls; return openColModal(); }
     if (act === 'new-class') return openClassModal();
     if (act === 'h-cls') { ui.homeCls = id; render(); return; }
     if (act === 'k-cls') { ui.colCls = id; render(); return; }
     if (act === 'sel-cls') { ui.activeCls = id; render(); return; }
     if (act === 'open-col') { ui.tab = 'cols'; ui.activeCol = id; ui.search = ''; ui.filter = 'all'; render(); window.scrollTo(0, 0); return; }
-    if (act === 'back-cols') { ui.activeCol = null; render(); return; }
+    if (act === 'back-cols') { ui.activeCol = null; ui.tab = 'home'; render(); return; }
     if (act === 'edit-col') { const k = getCol(id); if (k) openColModal(k); return; }
     if (act === 'wa-grp') { const k = getCol(id); if (k) openWaModal(k); return; }
     if (act === 'print') { const k = getCol(id); if (k) printReport(k); return; }
@@ -1433,23 +1344,22 @@ body.rpt-open{overflow:hidden}
       const st = kc?.students.find(x => x.id === sid);
       if (!st) return;
       const r = getRec(col, sid);
-      if (act === 'wa-one') return openWaModal(col, st);
-      if (act === 'edit-reason') return openReasonModal(col, st);
-      if (act === 'edit-pay') return openPartialModal(col, st);
+      if (act === 'pupil') return openPupilSheet(col, st);
+      const done = undoable(col, sid, `${st.name.split(' ')[0]} dikemas kini.`);
       if (act === 'tap-slip') {
         const next = r.slip === 'belum' ? 'setuju' : r.slip === 'setuju' ? 'tidak' : 'belum';
         setRec(col, sid, next === 'tidak' ? { slip: 'tidak' } : { slip: next, reason: '' });
-        renderDetailDynamic();
+        renderDetailDynamic(); done();
         if (next === 'tidak') openReasonModal(col, st);
         return;
       }
       if (act === 'tap-pay') {
-        if (r.pay === 'belum') { setRec(col, sid, { pay: 'penuh', paid: col.amount }); renderDetailDynamic(); }
-        else if (r.pay === 'penuh') { setRec(col, sid, { pay: 'separa', paid: r.paid > 0 && r.paid < col.amount ? r.paid : 0 }); renderDetailDynamic(); openPartialModal(col, st); }
-        else { setRec(col, sid, { pay: 'belum', paid: 0 }); renderDetailDynamic(); }
+        // Bayaran yang sudah direkod tidak dibuang dengan satu ketikan tersilap.
+        if (r.pay !== 'belum') return openPartialModal(col, st);
+        setRec(col, sid, { pay: 'penuh', paid: col.amount }); renderDetailDynamic(); done();
         return;
       }
-      if (act === 'tap-item') { setRec(col, sid, { done: !r.done }); renderDetailDynamic(); return; }
+      if (act === 'tap-item') { setRec(col, sid, { done: !r.done }); renderDetailDynamic(); done(); return; }
     }
     if (act === 'backup-json') return backupJson(true);
     if (act === 'backup-text') return backupJson(false);
